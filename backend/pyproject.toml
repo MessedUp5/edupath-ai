@@ -4,8 +4,11 @@ version = "0.1.0"
 description = "Backend API and machine learning integration for EduPath AI"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.168.4",
+    "psycopg[binary]>=3.2,<4.0",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.0,<3.0",
     "uvicorn[standard]>=0.58.0",
 ]
 
