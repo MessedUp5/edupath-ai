@@ -1,0 +1,27 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "student_id": {
+      "format": "uuid",
+      "title": "Student Id",
+      "type": "string"
+    },
+    "features": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "minProperties": 1,
+      "title": "Features",
+      "type": "object"
+    }
+  },
+  "required": [
+    "student_id",
+    "features"
+  ],
+  "title": "PredictionRequest",
+  "type": "object"
+}

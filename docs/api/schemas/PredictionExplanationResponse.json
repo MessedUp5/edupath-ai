@@ -1,0 +1,93 @@
+{
+  "$defs": {
+    "FeatureContribution": {
+      "properties": {
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "contribution": {
+          "title": "Contribution",
+          "type": "number"
+        }
+      },
+      "required": [
+        "feature",
+        "value",
+        "contribution"
+      ],
+      "title": "FeatureContribution",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "PredictionExplanation": {
+      "properties": {
+        "method": {
+          "enum": [
+            "shap",
+            "mock"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "output_label": {
+          "title": "Output Label",
+          "type": "string"
+        },
+        "output_space": {
+          "enum": [
+            "probability",
+            "log_odds",
+            "raw"
+          ],
+          "title": "Output Space",
+          "type": "string"
+        },
+        "base_value": {
+          "title": "Base Value",
+          "type": "number"
+        },
+        "features": {
+          "items": {
+            "$ref": "#/$defs/FeatureContribution"
+          },
+          "title": "Features",
+          "type": "array"
+        }
+      },
+      "required": [
+        "method",
+        "output_label",
+        "output_space",
+        "base_value",
+        "features"
+      ],
+      "title": "PredictionExplanation",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "prediction_id": {
+      "format": "uuid",
+      "title": "Prediction Id",
+      "type": "string"
+    },
+    "is_mock": {
+      "title": "Is Mock",
+      "type": "boolean"
+    },
+    "explanation": {
+      "$ref": "#/$defs/PredictionExplanation"
+    }
+  },
+  "required": [
+    "prediction_id",
+    "is_mock",
+    "explanation"
+  ],
+  "title": "PredictionExplanationResponse",
+  "type": "object"
+}

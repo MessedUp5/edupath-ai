@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "student_id": {
+      "format": "uuid",
+      "title": "Student Id",
+      "type": "string"
+    },
+    "academic_year": {
+      "title": "Academic Year",
+      "type": "integer"
+    },
+    "semester": {
+      "title": "Semester",
+      "type": "integer"
+    },
+    "metrics": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Metrics",
+      "type": "object"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "student_id",
+    "academic_year",
+    "semester",
+    "metrics",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "AcademicRecordResponse",
+  "type": "object"
+}

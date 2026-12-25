@@ -1,0 +1,31 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "academic_year": {
+      "minimum": 1,
+      "title": "Academic Year",
+      "type": "integer"
+    },
+    "semester": {
+      "minimum": 1,
+      "title": "Semester",
+      "type": "integer"
+    },
+    "metrics": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Metrics",
+      "type": "object"
+    }
+  },
+  "required": [
+    "academic_year",
+    "semester"
+  ],
+  "title": "AcademicRecordCreate",
+  "type": "object"
+}
