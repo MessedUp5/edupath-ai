@@ -60,8 +60,9 @@ http://localhost:8001/openapi.json
 
 All paths below are relative to `/api/v1`.
 
-Except for the health and readiness endpoints, these are planned
-contracts. The corresponding services and routes are not yet implemented.
+Health, readiness, student management and academic record endpoints
+are implemented. Prediction, clustering and dashboard endpoints remain
+planned. See Backend Implementation Status for details.
 
 ### Health and Readiness
 
@@ -173,13 +174,13 @@ Empty collections return an empty items array.
 
 ## Error Handling
 
-The planned standard error response contains:
+The standard application error response contains:
 
 - code: machine-readable error identifier
 - message: human-readable error description
 - details: optional field-level error information as an array
 
-Custom exception handlers will be implemented with the service layer.
+Custom exception handlers are implemented and registered with FastAPI.
 Until then, existing FastAPI endpoints may return the default
 FastAPI error response format.
 
@@ -200,3 +201,70 @@ The frontend should handle loading, empty, success and error states.
 
 Do not use real student personal information during development.
 Simulated predictions must be visibly identified in the UI.
+
+## Backend Implementation Status
+
+### Implemented endpoints
+
+| Method | Endpoint | Status |
+|---|---|---|
+| GET | /health | Implemented |
+| GET | /ready | Implemented |
+| GET | /students | Implemented |
+| POST | /students | Implemented |
+| GET | /students/{student_id} | Implemented |
+| PATCH | /students/{student_id} | Implemented |
+| DELETE | /students/{student_id} | Implemented |
+| GET | /students/{student_id}/academic-records | Implemented |
+| POST | /students/{student_id}/academic-records | Implemented |
+| PATCH | /academic-records/{record_id} | Implemented |
+
+All endpoints use the /api/v1 prefix.
+
+### Student management behaviour
+
+- Student codes must be unique.
+- Student listing supports page, page_size and is_active.
+- Omitting is_active returns both active and inactive students.
+- DELETE deactivates a student without removing historical records.
+- Repeated deactivation is supported.
+- Students can be reactivated through PATCH with is_active set to true.
+- Omitted update fields remain unchanged.
+
+### Academic record behaviour
+
+- Each student can have one record per academic year and semester.
+- Academic records are returned in chronological order.
+- Updating metrics replaces the entire metrics object.
+- Academic records remain accessible for inactive students.
+- Academic metrics are provisional until ML feature contracts are finalized.
+
+### Application error codes
+
+| HTTP status | Error code |
+|---|---|
+| 404 | STUDENT_NOT_FOUND |
+| 404 | ACADEMIC_RECORD_NOT_FOUND |
+| 409 | STUDENT_CODE_EXISTS |
+| 409 | ACADEMIC_RECORD_EXISTS |
+| 422 | VALIDATION_ERROR |
+| 500 | INTERNAL_SERVER_ERROR |
+
+Centralized error handlers now return the documented ErrorResponse
+structure for application errors and request validation failures.
+The readiness endpoint retains its dedicated readiness response.
+
+### Pending implementation
+
+- Academic performance prediction
+- Dropout risk prediction
+- Prediction history and explanations
+- Student clustering
+- Dashboard analytics
+- Actual trained ML model integration
+
+### Development limitations
+
+Authentication and authorization are not yet implemented.
+Use synthetic or anonymized data only.
+Do not publicly deploy these endpoints with real student information.
