@@ -14,6 +14,30 @@ jobs:
     name: Backend checks
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: edupath_test
+          POSTGRES_USER: edupath_user
+          POSTGRES_PASSWORD: edupath_test_password
+        ports:
+          - 15432:5432
+        options: >-
+          --health-cmd "pg_isready -U edupath_user -d edupath_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      ENVIRONMENT: testing
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: 15432
+      POSTGRES_DB: edupath_test
+      POSTGRES_USER: edupath_user
+      POSTGRES_PASSWORD: edupath_test_password
+      RUN_DB_TESTS: "1"
+
     defaults:
       run:
         working-directory: backend
@@ -36,6 +60,17 @@ jobs:
 
       - name: Check formatting
         run: uv run ruff format --check .
+
+      - name: Apply database migrations
+        run: uv run alembic upgrade head
+
+      - name: Verify migration reversibility
+        run: |
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+
+      - name: Check database schema drift
+        run: uv run alembic check
 
       - name: Run tests
         run: uv run pytest -v
