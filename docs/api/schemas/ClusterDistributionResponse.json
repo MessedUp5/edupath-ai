@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "ClusterSummary": {
+      "properties": {
+        "cluster_id": {
+          "minimum": 0,
+          "title": "Cluster Id",
+          "type": "integer"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "student_count": {
+          "minimum": 0,
+          "title": "Student Count",
+          "type": "integer"
+        },
+        "characteristics": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Characteristics",
+          "type": "object"
+        }
+      },
+      "required": [
+        "cluster_id",
+        "label",
+        "student_count"
+      ],
+      "title": "ClusterSummary",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "PredictionModelInfo": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "model_type": {
+          "enum": [
+            "academic",
+            "dropout",
+            "clustering"
+          ],
+          "title": "Model Type",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "is_mock": {
+          "title": "Is Mock",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "model_type",
+        "version",
+        "is_mock"
+      ],
+      "title": "PredictionModelInfo",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "model": {
+      "$ref": "#/$defs/PredictionModelInfo"
+    },
+    "total_students": {
+      "minimum": 0,
+      "title": "Total Students",
+      "type": "integer"
+    },
+    "clusters": {
+      "items": {
+        "$ref": "#/$defs/ClusterSummary"
+      },
+      "title": "Clusters",
+      "type": "array"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "model",
+    "total_students",
+    "clusters",
+    "generated_at"
+  ],
+  "title": "ClusterDistributionResponse",
+  "type": "object"
+}

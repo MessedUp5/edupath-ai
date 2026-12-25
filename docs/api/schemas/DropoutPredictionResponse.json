@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "DropoutPredictionResult": {
+      "properties": {
+        "risk_level": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Risk Level",
+          "type": "string"
+        },
+        "dropout_probability": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Dropout Probability",
+          "type": "number"
+        },
+        "predicted_class": {
+          "enum": [
+            "dropout",
+            "enrolled",
+            "graduate"
+          ],
+          "title": "Predicted Class",
+          "type": "string"
+        }
+      },
+      "required": [
+        "risk_level",
+        "dropout_probability",
+        "predicted_class"
+      ],
+      "title": "DropoutPredictionResult",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "PredictionModelInfo": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "model_type": {
+          "enum": [
+            "academic",
+            "dropout",
+            "clustering"
+          ],
+          "title": "Model Type",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "is_mock": {
+          "title": "Is Mock",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "model_type",
+        "version",
+        "is_mock"
+      ],
+      "title": "PredictionModelInfo",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "student_id": {
+      "format": "uuid",
+      "title": "Student Id",
+      "type": "string"
+    },
+    "model": {
+      "$ref": "#/$defs/PredictionModelInfo"
+    },
+    "input_features": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Input Features",
+      "type": "object"
+    },
+    "result": {
+      "$ref": "#/$defs/DropoutPredictionResult"
+    },
+    "explanation_available": {
+      "title": "Explanation Available",
+      "type": "boolean"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "student_id",
+    "model",
+    "input_features",
+    "result",
+    "explanation_available",
+    "created_at"
+  ],
+  "title": "DropoutPredictionResponse",
+  "type": "object"
+}

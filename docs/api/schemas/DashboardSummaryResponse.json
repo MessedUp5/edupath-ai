@@ -1,0 +1,224 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "PredictionModelInfo": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "model_type": {
+          "enum": [
+            "academic",
+            "dropout",
+            "clustering"
+          ],
+          "title": "Model Type",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "is_mock": {
+          "title": "Is Mock",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "model_type",
+        "version",
+        "is_mock"
+      ],
+      "title": "PredictionModelInfo",
+      "type": "object"
+    },
+    "PredictionResponse": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "student_id": {
+          "format": "uuid",
+          "title": "Student Id",
+          "type": "string"
+        },
+        "model": {
+          "$ref": "#/$defs/PredictionModelInfo"
+        },
+        "input_features": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Input Features",
+          "type": "object"
+        },
+        "result": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Result",
+          "type": "object"
+        },
+        "explanation_available": {
+          "title": "Explanation Available",
+          "type": "boolean"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "student_id",
+        "model",
+        "input_features",
+        "result",
+        "explanation_available",
+        "created_at"
+      ],
+      "title": "PredictionResponse",
+      "type": "object"
+    },
+    "PredictionStatistics": {
+      "properties": {
+        "total_predictions": {
+          "minimum": 0,
+          "title": "Total Predictions",
+          "type": "integer"
+        },
+        "academic_predictions": {
+          "minimum": 0,
+          "title": "Academic Predictions",
+          "type": "integer"
+        },
+        "dropout_predictions": {
+          "minimum": 0,
+          "title": "Dropout Predictions",
+          "type": "integer"
+        },
+        "clustering_predictions": {
+          "minimum": 0,
+          "title": "Clustering Predictions",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total_predictions",
+        "academic_predictions",
+        "dropout_predictions",
+        "clustering_predictions"
+      ],
+      "title": "PredictionStatistics",
+      "type": "object"
+    },
+    "RiskDistribution": {
+      "properties": {
+        "low": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Low",
+          "type": "integer"
+        },
+        "medium": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Medium",
+          "type": "integer"
+        },
+        "high": {
+          "default": 0,
+          "minimum": 0,
+          "title": "High",
+          "type": "integer"
+        },
+        "unassessed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Unassessed",
+          "type": "integer"
+        }
+      },
+      "title": "RiskDistribution",
+      "type": "object"
+    },
+    "StudentStatistics": {
+      "properties": {
+        "total_students": {
+          "minimum": 0,
+          "title": "Total Students",
+          "type": "integer"
+        },
+        "active_students": {
+          "minimum": 0,
+          "title": "Active Students",
+          "type": "integer"
+        },
+        "inactive_students": {
+          "minimum": 0,
+          "title": "Inactive Students",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total_students",
+        "active_students",
+        "inactive_students"
+      ],
+      "title": "StudentStatistics",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "students": {
+      "$ref": "#/$defs/StudentStatistics"
+    },
+    "predictions": {
+      "$ref": "#/$defs/PredictionStatistics"
+    },
+    "academic_risk": {
+      "$ref": "#/$defs/RiskDistribution"
+    },
+    "dropout_risk": {
+      "$ref": "#/$defs/RiskDistribution"
+    },
+    "recent_predictions": {
+      "items": {
+        "$ref": "#/$defs/PredictionResponse"
+      },
+      "title": "Recent Predictions",
+      "type": "array"
+    },
+    "includes_mock_predictions": {
+      "title": "Includes Mock Predictions",
+      "type": "boolean"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "students",
+    "predictions",
+    "academic_risk",
+    "dropout_risk",
+    "recent_predictions",
+    "includes_mock_predictions",
+    "generated_at"
+  ],
+  "title": "DashboardSummaryResponse",
+  "type": "object"
+}
