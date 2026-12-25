@@ -181,8 +181,6 @@ The standard application error response contains:
 - details: optional field-level error information as an array
 
 Custom exception handlers are implemented and registered with FastAPI.
-Until then, existing FastAPI endpoints may return the default
-FastAPI error response format.
 
 ## Frontend Integration
 
