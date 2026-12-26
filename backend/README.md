@@ -83,3 +83,38 @@ See [API contracts](../docs/api/README.md) and
 The provided environment configuration is intended for local development.
 Never commit production credentials or real student records.
 Authentication and authorization must be implemented before production use.
+
+## ML Inference Infrastructure
+
+The backend includes a provider-based ML inference layer
+with deterministic mock implementations for:
+
+- Academic performance prediction.
+- Dropout risk classification.
+- Feature contribution explanations.
+- Student clustering.
+
+The provider registry separates application services from
+concrete ML implementations.
+
+Configure mock inference using:
+
+    ML_PROVIDER=mock
+
+Mock inference is restricted to development and testing.
+Real provider selection remains unavailable until trained
+models are integrated.
+
+See [ML Infrastructure Documentation](app/ml/README.md)
+for configuration, usage, testing and integration requirements.
+
+Run the ML-specific tests:
+
+    uv run pytest tests/ml/ -v
+
+The inference infrastructure is implemented internally.
+Public prediction endpoints and database persistence
+remain pending.
+
+All mock results are simulated and must not be used
+for actual student assessments.
