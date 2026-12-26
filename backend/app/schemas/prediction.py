@@ -7,8 +7,10 @@ from pydantic import (
     ConfigDict,
     Field,
     JsonValue,
+    field_validator,
 )
 
+from app.core.json_validation import validate_finite_json
 from app.schemas.common import PaginatedResponse
 
 RiskLevel = Literal["low", "medium", "high"]
@@ -21,6 +23,15 @@ class PredictionRequest(BaseModel):
 
     student_id: UUID
     features: dict[str, JsonValue] = Field(min_length=1)
+
+    @field_validator("features")
+    @classmethod
+    def validate_features(
+        cls,
+        features: dict[str, JsonValue],
+    ) -> dict[str, JsonValue]:
+        validate_finite_json(features)
+        return features
 
 
 class AcademicPredictionResult(BaseModel):

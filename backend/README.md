@@ -118,3 +118,55 @@ remain pending.
 
 All mock results are simulated and must not be used
 for actual student assessments.
+
+## Prediction Persistence and REST APIs
+
+The backend supports transactional prediction generation,
+historical prediction retrieval, and stored explanations.
+
+### Implemented Prediction Endpoints
+
+| Method | Endpoint |
+| --- | --- |
+| POST | /api/v1/predictions/academic |
+| POST | /api/v1/predictions/dropout |
+| GET | /api/v1/students/{student_id}/predictions |
+| GET | /api/v1/predictions/{prediction_id} |
+| GET | /api/v1/predictions/{prediction_id}/explanation |
+
+### Prediction Architecture
+
+- app/repositories/ml_model.py: model metadata registration.
+- app/repositories/prediction.py: prediction persistence and queries.
+- app/services/prediction.py: inference orchestration.
+- app/services/prediction_query.py: provider-independent retrieval.
+- app/services/prediction_mapper.py: shared response mapping.
+- app/core/json_validation.py: finite JSON number validation.
+- app/api/v1/predictions.py: prediction REST endpoints.
+
+The existing PostgreSQL schema supports academic, dropout,
+and clustering predictions without additional migrations.
+
+Clustering generation is currently an internal service operation.
+
+### Verification
+
+At completion of the prediction implementation phase:
+
+- 540 automated tests passed.
+- 71 prediction API integration tests passed.
+- 33 API contract tests passed.
+- All 17 exported API schemas remained unchanged.
+- Ruff linting and formatting checks passed.
+- Alembic reported no schema drift.
+- Integration tests left the isolated test database empty.
+
+### Remaining Implementation
+
+- Dashboard statistics and aggregation.
+- Cluster distribution and student membership APIs.
+- Synthetic demonstration data generation.
+- Frontend integration and handover.
+- Trained ML model integration.
+- Genuine SHAP explanations.
+- Authentication and authorization.
