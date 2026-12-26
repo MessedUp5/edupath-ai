@@ -26,6 +26,45 @@ RANDOM_STATE = 42
 
 TARGET = "Target"
 
+FEATURE_COLUMNS = [
+    "Marital status",
+    "Application mode",
+    "Application order",
+    "Course",
+    "Daytime/evening attendance",
+    "Previous qualification",
+    "Previous qualification (grade)",
+    "Nacionality",
+    "Mother's qualification",
+    "Father's qualification",
+    "Mother's occupation",
+    "Father's occupation",
+    "Admission grade",
+    "Displaced",
+    "Educational special needs",
+    "Debtor",
+    "Tuition fees up to date",
+    "Gender",
+    "Scholarship holder",
+    "Age at enrollment",
+    "International",
+    "Curricular units 1st sem (credited)",
+    "Curricular units 1st sem (enrolled)",
+    "Curricular units 1st sem (evaluations)",
+    "Curricular units 1st sem (approved)",
+    "Curricular units 1st sem (grade)",
+    "Curricular units 1st sem (without evaluations)",
+    "Curricular units 2nd sem (credited)",
+    "Curricular units 2nd sem (enrolled)",
+    "Curricular units 2nd sem (evaluations)",
+    "Curricular units 2nd sem (approved)",
+    "Curricular units 2nd sem (grade)",
+    "Curricular units 2nd sem (without evaluations)",
+    "Unemployment rate",
+    "Inflation rate",
+    "GDP",
+]
+
 ALLOWED_CODES = {
     "Marital status": {1, 2, 3, 4, 5, 6},
     "Application mode": {1, 2, 5, 7, 10, 15, 16, 17, 18, 26, 27, 39, 42, 43, 44, 51, 53, 57},
@@ -74,6 +113,22 @@ def load_data() -> pd.DataFrame:
     df = pd.read_csv(DATA_FILE, sep=";", encoding="utf-8-sig")
     df.columns = [column.strip() for column in df.columns]
     return df
+
+
+def validate_schema(df: pd.DataFrame) -> None:
+    expected_columns = set(FEATURE_COLUMNS + [TARGET])
+    actual_columns = set(df.columns)
+
+    missing = sorted(expected_columns - actual_columns)
+    unexpected = sorted(actual_columns - expected_columns)
+    if missing or unexpected:
+        raise ValueError(
+            f"Dataset schema mismatch; missing columns: {missing}; "
+            f"unexpected columns: {unexpected}"
+        )
+
+    if not set(CATEGORICAL_COLUMNS).issubset(FEATURE_COLUMNS):
+        raise ValueError("Categorical-column classification contains unknown features")
 
 
 def unusual_value_checks(df: pd.DataFrame) -> dict:
@@ -134,6 +189,7 @@ def unusual_value_checks(df: pd.DataFrame) -> dict:
 
 def main() -> None:
     df = load_data()
+    validate_schema(df)
     report = unusual_value_checks(df)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -141,7 +197,7 @@ def main() -> None:
         json.dumps(report, indent=2), encoding="utf-8"
     )
 
-    X = df.drop(columns=[TARGET])
+    X = df[FEATURE_COLUMNS]
     y = df[TARGET]
     X_train, X_test, y_train, y_test = train_test_split(
         X,
