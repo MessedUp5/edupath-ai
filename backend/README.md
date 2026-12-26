@@ -170,3 +170,63 @@ At completion of the prediction implementation phase:
 - Trained ML model integration.
 - Genuine SHAP explanations.
 - Authentication and authorization.
+
+## Dashboard and clustering APIs
+
+The backend implements all 18 originally planned public
+API operations.
+
+Dashboard and clustering endpoints:
+
+    GET /api/v1/dashboard/summary
+    GET /api/v1/clusters
+    GET /api/v1/clusters/{cluster_id}/students
+
+The dashboard aggregates student statistics, prediction
+history and current academic and dropout risk distributions.
+
+Clustering queries expose provider-defined student groups
+and paginated membership lists.
+
+Both query services are read-only and do not execute
+new predictions.
+
+### Fresh database behaviour
+
+The dashboard returns zero counts when the database is empty.
+
+Clustering endpoints return HTTP 503 until the configured
+clustering model has been registered.
+
+An explicit demo initialization workflow will provide
+synthetic students, academic records, predictions and
+cluster assignments.
+
+### Backend verification
+
+The dashboard and clustering implementation was verified
+with 682 passing tests, including cross-service lifecycle
+tests and API contract compatibility checks.
+
+Run the complete test suite from the backend directory:
+
+    RUN_DB_TESTS=1 \
+    POSTGRES_DB=edupath_test \
+    ENVIRONMENT=testing \
+    ML_PROVIDER=mock \
+    uv run pytest -q
+
+Verify formatting and linting:
+
+    uv run ruff check .
+    uv run ruff format --check .
+
+Verify database schema consistency:
+
+    uv run alembic check
+
+The current implementation uses mock ML providers.
+Actual trained model integration remains pending.
+
+See ../docs/api/README.md for the API contract and
+detailed endpoint behaviour.
