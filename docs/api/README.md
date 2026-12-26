@@ -266,3 +266,42 @@ The readiness endpoint retains its dedicated readiness response.
 Authentication and authorization are not yet implemented.
 Use synthetic or anonymized data only.
 Do not publicly deploy these endpoints with real student information.
+
+## ML Inference Implementation Status
+
+The backend now includes internal mock inference providers.
+
+| Capability | Status |
+|---|---|
+| Academic performance inference | Implemented (mock) |
+| Dropout risk inference | Implemented (mock) |
+| Feature contribution explanations | Implemented (mock) |
+| Individual cluster assignment | Implemented (mock) |
+| Provider configuration and selection | Implemented |
+| Prediction persistence | Pending |
+| Public prediction endpoints | Pending |
+| Dashboard aggregation | Pending |
+| Cluster distribution and membership APIs | Pending |
+| Trained model integration | Pending |
+
+The existing public API contracts remain unchanged.
+
+Frontend development can continue using the documented
+example responses and exported JSON schemas.
+
+When prediction endpoints become available, mock predictions
+will be identified by model.is_mock=true.
+
+Mock explanations use method=mock and must not be presented
+as genuine SHAP explanations.
+
+The frontend must visibly distinguish simulated results
+from actual trained model outputs.
+
+Provider availability errors:
+
+- ML_PROVIDER_UNAVAILABLE: HTTP 503.
+- MOCK_PROVIDER_DISABLED: HTTP 503.
+
+No mock results should be used for actual student assessment
+or intervention decisions.
