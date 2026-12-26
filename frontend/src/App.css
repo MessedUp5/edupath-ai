@@ -397,3 +397,128 @@ td { font-size: 10px; color: #42536e; padding: 12px 10px; border-top: 1px solid 
     padding: 16px;
   }
 }
+
+/* Learning Resources - searchable student selector */
+
+.student-search-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+}
+
+.student-search-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  border-radius: 12px;
+  color: #64748b;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.student-search-box:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+.student-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #172554;
+  font-size: 14px;
+}
+
+.student-search-box input::placeholder {
+  color: #94a3b8;
+}
+
+.student-search-box button {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 21px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+
+.student-search-box button:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.student-search-results {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+  padding: 6px;
+}
+
+.student-search-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #172554;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.student-search-result:hover {
+  background: #f1f5ff;
+}
+
+.student-search-result.selected {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.student-search-result span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.student-search-result strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.student-search-result small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.student-search-result > span:last-child {
+  font-weight: 700;
+  color: #2563eb;
+}
+
+@media (max-width: 640px) {
+  .student-search-wrapper {
+    max-width: 100%;
+  }
+
+  .student-search-results {
+    max-height: 260px;
+  }
+}

@@ -1,4 +1,6 @@
-import { useState, type ReactNode } from 'react'
+
+import { useEffect, useState, type ReactNode } from 'react'
+import axios from 'axios'
 import StudentProfilePage from './StudentProfilePage'
 import PredictionsPage from './PredictionsPage'
 import LearningResourcesPage from './LearningResourcesPage'
@@ -15,17 +17,17 @@ import {
   Search,
   ChevronDown,
   TrendingUp,
-  TrendingDown,
-  GraduationCap,
   AlertTriangle,
   ArrowUpRight,
   Menu,
   X,
+  GraduationCap,
+  RefreshCw,
 } from 'lucide-react'
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   Tooltip,
@@ -36,40 +38,14 @@ import {
 } from 'recharts'
 import './App.css'
 
+const API_URL = 'http://localhost:8001/api/v1'
+
 const navigation = [
   { label: 'Dashboard', icon: LayoutDashboard },
   { label: 'Students', icon: Users },
   { label: 'Predictions', icon: BrainCircuit },
   { label: 'Learning Resources', icon: BookOpen },
   { label: 'Student Clusters', icon: Network },
-]
-
-const performanceData = [
-  { month: 'Jan', score: 65 },
-  { month: 'Feb', score: 68 },
-  { month: 'Mar', score: 64 },
-  { month: 'Apr', score: 73 },
-  { month: 'May', score: 71 },
-  { month: 'Jun', score: 79 },
-  { month: 'Jul', score: 82 },
-  { month: 'Aug', score: 78 },
-  { month: 'Sep', score: 86 },
-  { month: 'Oct', score: 84 },
-  { month: 'Nov', score: 89 },
-  { month: 'Dec', score: 91 },
-]
-
-const riskData = [
-  { name: 'Low Risk', value: 62, color: '#2563eb' },
-  { name: 'Medium Risk', value: 25, color: '#60a5fa' },
-  { name: 'High Risk', value: 13, color: '#f59e0b' },
-]
-
-const students = [
-  { id: 'STU-001', name: 'Alex Johnson', course: 'Computer Science', score: '87%', risk: 'Low' },
-  { id: 'STU-002', name: 'Sarah Williams', course: 'Information Systems', score: '52%', risk: 'High' },
-  { id: 'STU-003', name: 'Michael Brown', course: 'Data Science', score: '74%', risk: 'Medium' },
-  { id: 'STU-004', name: 'Emily Davis', course: 'Computer Science', score: '91%', risk: 'Low' },
 ]
 
 const pageTitles: Record<string, string> = {
@@ -80,11 +56,79 @@ const pageTitles: Record<string, string> = {
   '/clusters': 'Student Clusters',
 }
 
+interface DashboardSummary {
+  students: {
+    total_students: number
+    active_students: number
+    inactive_students: number
+  }
+  predictions: {
+    total_predictions: number
+    academic_predictions: number
+    dropout_predictions: number
+    clustering_predictions: number
+  }
+  academic_risk: {
+    low: number
+    medium: number
+    high: number
+    unassessed: number
+  }
+  dropout_risk: {
+    low: number
+    medium: number
+    high: number
+    unassessed: number
+  }
+  recent_predictions: Prediction[]
+  includes_mock_predictions: boolean
+  generated_at: string
+}
+
+interface Prediction {
+  id: string
+  student_id: string
+  model: {
+    name: string
+    model_type: string
+    is_mock: boolean
+  }
+  result: {
+    risk_level?: string
+    predicted_pass_rate?: number
+    dropout_probability?: number
+    label?: string
+    cluster_id?: number
+  }
+  created_at: string
+}
+
+interface Student {
+  id: string
+  student_code: string
+  first_name: string
+  last_name: string
+  programme: string
+}
+
+interface StudentResponse {
+  items: Student[]
+}
+
+const riskColors = {
+  low: '#2563eb',
+  medium: '#60a5fa',
+  high: '#f59e0b',
+}
+
 function App() {
   const [mobileMenu, setMobileMenu] = useState(false)
   const location = useLocation()
 
-  const activePage = pageTitles[location.pathname] ?? 'Dashboard'
+  const activePage =
+    location.pathname.startsWith('/students/')
+      ? 'Student Profile'
+      : pageTitles[location.pathname] ?? 'Dashboard'
 
   const paths: Record<string, string> = {
     Dashboard: '/',
@@ -190,17 +234,14 @@ function App() {
         <div className="page-content">
           <Routes>
             <Route path="/clusters" element={<ClustersPage />} />
-
             <Route path="/resources" element={<LearningResourcesPage />} />
-
             <Route path="/predictions" element={<PredictionsPage />} />
-
-            <Route path="/students/:studentId" element={<StudentProfilePage />} />
-
+            <Route
+              path="/students/:studentId"
+              element={<StudentProfilePage />}
+            />
             <Route path="/students" element={<StudentsPage />} />
-
             <Route path="/" element={<DashboardPage />} />
-
             <Route path="*" element={<DashboardPage />} />
           </Routes>
         </div>
@@ -218,6 +259,66 @@ function App() {
 }
 
 function DashboardPage() {
+  const [summary, setSummary] = useState<DashboardSummary | null>(null)
+  const [students, setStudents] = useState<Student[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const fetchDashboard = async () => {
+    try {
+      setLoading(true)
+      setError('')
+
+      const [summaryResponse, studentsResponse] = await Promise.all([
+        axios.get<DashboardSummary>(`${API_URL}/dashboard/summary`),
+        axios.get<StudentResponse>(`${API_URL}/students`, {
+          params: { page: 1, page_size: 100 },
+        }),
+      ])
+
+      setSummary(summaryResponse.data)
+      setStudents(studentsResponse.data.items)
+    } catch {
+      setError(
+        'Unable to load dashboard information. Please check that the backend is running.',
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchDashboard()
+  }, [])
+
+  const studentLookup = new Map(
+    students.map((student) => [student.id, student]),
+  )
+
+  const academicRiskData = summary
+    ? [
+        { name: 'Low Risk', value: summary.academic_risk.low, color: riskColors.low },
+        { name: 'Medium Risk', value: summary.academic_risk.medium, color: riskColors.medium },
+        { name: 'High Risk', value: summary.academic_risk.high, color: riskColors.high },
+      ]
+    : []
+
+  const dropoutRiskData = summary
+    ? [
+        { name: 'Low Risk', value: summary.dropout_risk.low, color: riskColors.low },
+        { name: 'Medium Risk', value: summary.dropout_risk.medium, color: riskColors.medium },
+        { name: 'High Risk', value: summary.dropout_risk.high, color: riskColors.high },
+      ]
+    : []
+
+  const recentStudents = summary
+    ? summary.recent_predictions
+        .filter((prediction) =>
+          prediction.model.model_type !== 'clustering',
+        )
+        .slice(0, 5)
+    : []
+
   return (
     <>
       <section className="welcome-section">
@@ -230,232 +331,272 @@ function DashboardPage() {
             Monitor academic performance and identify students who may need support.
           </p>
         </div>
-        <div className="date-label">
-          Academic Year 2026 <ChevronDown size={15} />
-        </div>
+
+        <button
+          className="refresh-button"
+          onClick={fetchDashboard}
+          disabled={loading}
+        >
+          <RefreshCw size={16} />
+          Refresh
+        </button>
       </section>
 
       <div className="demo-notice">
         <AlertTriangle size={17} />
         <span>
-          <strong>Demo preview:</strong> All figures and student profiles on
-          this screen are illustrative, not actual student records or trained
-          ML predictions.
+          <strong>Demonstration data:</strong> Statistics are retrieved from
+          the backend. Prediction results currently come from simulated
+          models, not trained machine learning models.
         </span>
       </div>
 
-      <section className="stats-grid">
-        <StatCard
-          title="Total Students"
-          value="1,248"
-          change="+12.5%"
-          positive
-          icon={<Users />}
-          detail="vs. previous semester"
-        />
-        <StatCard
-          title="Average Performance"
-          value="78.6%"
-          change="+4.2%"
-          positive
-          icon={<TrendingUp />}
-          detail="vs. previous semester"
-        />
-        <StatCard
-          title="At-Risk Students"
-          value="162"
-          change="+2.4%"
-          positive={false}
-          icon={<AlertTriangle />}
-          detail="students requiring attention"
-        />
-        <StatCard
-          title="Predicted Pass Rate"
-          value="86.3%"
-          change="+3.8%"
-          positive
-          icon={<GraduationCap />}
-          detail="illustrative estimate"
-        />
-      </section>
-
-      <section className="charts-grid">
-        <div className="panel performance-panel">
-          <div className="panel-heading">
-            <div>
-              <h2>Academic performance</h2>
-              <p>Illustrative average performance trend</p>
-            </div>
-            <button className="period-select">
-              This year <ChevronDown size={14} />
-            </button>
-          </div>
-
-          <div className="chart-legend">
-            <span /> Average score
-          </div>
-
-          <div className="performance-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={performanceData}
-                margin={{ top: 12, right: 8, left: -20, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient
-                    id="scoreGradient"
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
-                    <stop offset="0%" stopColor="#2563eb" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="#edf1f7"
-                />
-                <XAxis
-                  dataKey="month"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#94a3b8', fontSize: 12 }}
-                />
-                <YAxis
-                  domain={[0, 100]}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#94a3b8', fontSize: 12 }}
-                />
-                <Tooltip />
-                <Area
-                  type="monotone"
-                  dataKey="score"
-                  stroke="#2563eb"
-                  strokeWidth={2.5}
-                  fill="url(#scoreGradient)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+      {loading ? (
+        <div className="panel students-message">
+          Loading dashboard statistics...
         </div>
+      ) : error ? (
+        <div className="panel students-message error-message">
+          {error}
+        </div>
+      ) : summary ? (
+        <>
+          <section className="stats-grid">
+            <StatCard
+              title="Total Students"
+              value={summary.students.total_students.toLocaleString()}
+              icon={<Users />}
+              detail={`${summary.students.active_students} active students`}
+            />
 
-        <div className="panel risk-panel">
-          <div className="panel-heading">
-            <div>
-              <h2>Student risk distribution</h2>
-              <p>Illustrative student risk categories</p>
-            </div>
-            <button className="more-button">•••</button>
-          </div>
+            <StatCard
+              title="Total Predictions"
+              value={summary.predictions.total_predictions.toLocaleString()}
+              icon={<BrainCircuit />}
+              detail={`${summary.predictions.academic_predictions} academic predictions`}
+            />
 
-          <div className="risk-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={riskData}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius={67}
-                  outerRadius={91}
-                  paddingAngle={4}
-                  stroke="none"
-                >
-                  {riskData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+            <StatCard
+              title="High Academic Risk"
+              value={summary.academic_risk.high.toString()}
+              icon={<AlertTriangle />}
+              detail="Students requiring attention"
+            />
 
-            <div className="donut-label">
-              <strong>1,248</strong>
-              <span>Students</span>
-            </div>
-          </div>
+            <StatCard
+              title="High Dropout Risk"
+              value={summary.dropout_risk.high.toString()}
+              icon={<GraduationCap />}
+              detail="Simulated risk estimates"
+            />
+          </section>
 
-          <div className="risk-legend">
-            {riskData.map((risk) => (
-              <div className="risk-legend-item" key={risk.name}>
-                <span className="legend-name">
-                  <i style={{ background: risk.color }} />
-                  {risk.name}
-                </span>
-                <strong>{risk.value}%</strong>
+          <section className="charts-grid">
+            <div className="panel performance-panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Academic risk distribution</h2>
+                  <p>Students by predicted academic risk level</p>
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section className="panel students-panel">
-        <div className="panel-heading">
-          <div>
-            <h2>Students requiring attention</h2>
-            <p>Illustrative student records and risk levels</p>
-          </div>
+              <div className="performance-chart">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={academicRiskData}
+                    margin={{ top: 12, right: 8, left: -20, bottom: 0 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="#edf1f7"
+                    />
+                    <XAxis
+                      dataKey="name"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: '#94a3b8', fontSize: 12 }}
+                    />
+                    <YAxis
+                      axisLine={false}
+                      tickLine={false}
+                      allowDecimals={false}
+                      tick={{ fill: '#94a3b8', fontSize: 12 }}
+                    />
+                    <Tooltip />
+                    <Bar dataKey="value" name="Students" radius={[6, 6, 0, 0]}>
+                      {academicRiskData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
 
-          <NavLink className="view-all" to="/students">
-            View all students <ArrowUpRight size={15} />
-          </NavLink>
-        </div>
+            <div className="panel risk-panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Dropout risk distribution</h2>
+                  <p>Simulated dropout risk categories</p>
+                </div>
+              </div>
 
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>STUDENT</th>
-                <th>STUDENT ID</th>
-                <th>PROGRAMME</th>
-                <th>PERFORMANCE</th>
-                <th>RISK LEVEL</th>
-                <th />
-              </tr>
-            </thead>
-
-            <tbody>
-              {students.map((student) => (
-                <tr key={student.id}>
-                  <td>
-                    <div className="student-name">
-                      <div className="student-avatar">
-                        {student.name.split(' ').map((n) => n[0]).join('')}
-                      </div>
-                      <strong>{student.name}</strong>
-                    </div>
-                  </td>
-                  <td className="muted-cell">{student.id}</td>
-                  <td className="muted-cell">{student.course}</td>
-                  <td><strong>{student.score}</strong></td>
-                  <td>
-                    <span className={`risk-pill ${student.risk.toLowerCase()}`}>
-                      {student.risk} Risk
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      className="row-action"
-                      aria-label={`View ${student.name}`}
+              <div className="risk-chart">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={dropoutRiskData}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={67}
+                      outerRadius={91}
+                      paddingAngle={4}
+                      stroke="none"
                     >
-                      <ArrowUpRight size={17} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                      {dropoutRiskData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
 
-      <footer className="footer">
-        EduPath AI <span>•</span> Student Performance & Dropout Early Warning
-        System <span>•</span> Demo interface
-      </footer>
+                <div className="donut-label">
+                  <strong>{summary.students.total_students}</strong>
+                  <span>Students</span>
+                </div>
+              </div>
+
+              <div className="risk-legend">
+                {dropoutRiskData.map((risk) => (
+                  <div className="risk-legend-item" key={risk.name}>
+                    <span className="legend-name">
+                      <i style={{ background: risk.color }} />
+                      {risk.name}
+                    </span>
+                    <strong>{risk.value}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="panel students-panel">
+            <div className="panel-heading">
+              <div>
+                <h2>Recent student predictions</h2>
+                <p>Latest academic and dropout prediction records</p>
+              </div>
+
+              <NavLink className="view-all" to="/predictions">
+                View all predictions <ArrowUpRight size={15} />
+              </NavLink>
+            </div>
+
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>STUDENT</th>
+                    <th>STUDENT ID</th>
+                    <th>PREDICTION TYPE</th>
+                    <th>RESULT</th>
+                    <th>RISK LEVEL</th>
+                    <th />
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {recentStudents.map((prediction) => {
+                    const student = studentLookup.get(prediction.student_id)
+                    const risk = prediction.result.risk_level || 'Not applicable'
+
+                    const result =
+                      prediction.result.predicted_pass_rate !== undefined
+                        ? `${(prediction.result.predicted_pass_rate * 100).toFixed(2)}% pass rate`
+                        : prediction.result.dropout_probability !== undefined
+                          ? `${(prediction.result.dropout_probability * 100).toFixed(2)}% dropout probability`
+                          : 'Unavailable'
+
+                    return (
+                      <tr key={prediction.id}>
+                        <td>
+                          <div className="student-name">
+                            <div className="student-avatar">
+                              {student
+                                ? `${student.first_name[0]}${student.last_name[0]}`
+                                : '?'}
+                            </div>
+                            <strong>
+                              {student
+                                ? `${student.first_name} ${student.last_name}`
+                                : 'Unknown student'}
+                            </strong>
+                          </div>
+                        </td>
+
+                        <td className="muted-cell">
+                          {student?.student_code || '—'}
+                        </td>
+
+                        <td className="muted-cell">
+                          {prediction.model.model_type === 'academic'
+                            ? 'Academic'
+                            : 'Dropout'}
+                        </td>
+
+                        <td>
+                          <strong>{result}</strong>
+                        </td>
+
+                        <td>
+                          <span
+                            className={`risk-pill ${
+                              risk === 'high'
+                                ? 'high'
+                                : risk === 'medium'
+                                  ? 'medium'
+                                  : risk === 'low'
+                                    ? 'low'
+                                    : ''
+                            }`}
+                          >
+                            {risk}
+                          </span>
+                        </td>
+
+                        <td>
+                          {student && (
+                            <NavLink
+                              to={`/students/${student.id}`}
+                              className="row-action"
+                              aria-label={`View ${student.first_name}`}
+                            >
+                              <ArrowUpRight size={17} />
+                            </NavLink>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+
+                  {recentStudents.length === 0 && (
+                    <tr>
+                      <td colSpan={6}>No recent predictions available.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <footer className="footer">
+            EduPath AI <span>•</span> Student Performance & Dropout Early Warning
+            System <span>•</span> {summary.includes_mock_predictions ? 'Mock predictions' : 'Backend data'}
+          </footer>
+        </>
+      ) : null}
     </>
   )
 }
@@ -463,15 +604,11 @@ function DashboardPage() {
 function StatCard({
   title,
   value,
-  change,
-  positive,
   icon,
   detail,
 }: {
   title: string
   value: string
-  change: string
-  positive: boolean
   icon: ReactNode
   detail: string
 }) {
@@ -485,9 +622,9 @@ function StatCard({
       <div className="stat-value">{value}</div>
 
       <div className="stat-bottom">
-        <span className={`stat-change ${positive ? 'positive' : 'negative'}`}>
-          {positive ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-          {change}
+        <span className="stat-change positive">
+          <TrendingUp size={14} />
+          Live data
         </span>
         <span>{detail}</span>
       </div>
