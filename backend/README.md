@@ -230,3 +230,73 @@ Actual trained model integration remains pending.
 
 See ../docs/api/README.md for the API contract and
 detailed endpoint behaviour.
+
+## Automated development quick start
+
+The following scripts simplify local backend development.
+
+From the backend directory:
+
+    ./scripts/dev_setup.sh
+    ./scripts/dev_seed.sh
+    ./scripts/dev_run.sh
+
+### Development scripts
+
+| Script | Purpose |
+| --- | --- |
+| scripts/dev_setup.sh | Install dependencies, start PostgreSQL, apply migrations and initialize mock models |
+| scripts/dev_seed.sh | Generate synthetic students, academic records and mock predictions |
+| scripts/dev_run.sh | Start the local FastAPI development server |
+
+The default backend address is http://localhost:8001.
+
+The default PostgreSQL host port is 15432.
+
+The setup script preserves existing environment files and
+database volumes.
+
+### Demo data
+
+The default demo dataset contains 100 students, 200 academic
+records, 300 predictions and three registered mock models.
+
+The seeding workflow is repeatable and non-destructive.
+
+Available arguments:
+
+    ./scripts/dev_seed.sh --help
+
+Example:
+
+    ./scripts/dev_seed.sh --count 250 --seed 42 --semesters 2
+
+### Alternative backend port
+
+If port 8001 is occupied:
+
+    BACKEND_PORT=8002 ./scripts/dev_run.sh
+
+Update the frontend API base URL accordingly.
+
+### Live smoke testing
+
+With the development server running:
+
+    uv run python -m scripts.smoke_test
+
+For a different backend port:
+
+    uv run python -m scripts.smoke_test \
+        --base-url http://127.0.0.1:8002
+
+The smoke test expects a populated default demo dataset.
+
+### Frontend integration
+
+See the [Frontend Integration Guide](../docs/api/frontend-integration.md)
+for onboarding instructions, endpoint mappings, environment
+configuration and current integration limitations.
+
+All development predictions are simulated. Do not use them
+for real student assessment or production decisions.
