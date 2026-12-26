@@ -555,3 +555,12 @@ concurrent writes.
 Authentication and authorization are not yet implemented.
 Only synthetic or appropriately anonymised data should be
 used during development.
+
+## Frontend development onboarding
+
+For automated backend setup, demo data generation, React
+configuration and frontend endpoint mappings, see the
+[Frontend Integration Guide](frontend-integration.md).
+
+The running backend exposes all implemented operations through
+Swagger UI at http://localhost:8001/docs.
