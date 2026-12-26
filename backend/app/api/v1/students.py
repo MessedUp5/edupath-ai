@@ -3,8 +3,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, Response, status
 
-from app.api.dependencies import StudentServiceDependency
+from app.api.dependencies import PredictionQueryServiceDependency, StudentServiceDependency
 from app.schemas.common import ErrorResponse, PaginationParams
+from app.schemas.prediction import PredictionListResponse, PredictionType
 from app.schemas.student import (
     StudentCreate,
     StudentListResponse,
@@ -128,4 +129,32 @@ def deactivate_student(
 
     return Response(
         status_code=status.HTTP_204_NO_CONTENT,
+    )
+
+
+@router.get(
+    "/{student_id}/predictions",
+    response_model=PredictionListResponse,
+    summary="Retrieve student prediction history",
+    responses={
+        404: {
+            "model": ErrorResponse,
+            "description": "Student not found",
+        },
+    },
+)
+def list_student_predictions(
+    student_id: UUID,
+    service: PredictionQueryServiceDependency,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    model_type: Annotated[PredictionType | None, Query()] = None,
+) -> PredictionListResponse:
+    return service.list_student_predictions(
+        student_id=student_id,
+        pagination=PaginationParams(
+            page=page,
+            page_size=page_size,
+        ),
+        model_type=model_type,
     )

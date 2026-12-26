@@ -305,3 +305,111 @@ Provider availability errors:
 
 No mock results should be used for actual student assessment
 or intervention decisions.
+
+## Prediction API Implementation Status
+
+The academic and dropout prediction APIs, prediction history,
+individual prediction retrieval, and explanation retrieval
+are implemented.
+
+| Method | Endpoint | Status |
+| --- | --- | --- |
+| POST | /predictions/academic | Implemented |
+| POST | /predictions/dropout | Implemented |
+| GET | /students/{student_id}/predictions | Implemented |
+| GET | /predictions/{prediction_id} | Implemented |
+| GET | /predictions/{prediction_id}/explanation | Implemented |
+| GET | /dashboard/summary | Pending |
+| GET | /clusters | Pending |
+| GET | /clusters/{cluster_id}/students | Pending |
+
+### Prediction Generation
+
+- Both prediction endpoints return HTTP 201.
+- Predictions require an existing active student.
+- Input features, model metadata, results, and available
+  explanations are persisted in PostgreSQL.
+- Each successful request creates a new prediction record.
+- Repeated requests are not idempotent.
+- Model registration and prediction persistence are transactional.
+- Failed inference or persistence rolls back the transaction.
+- Mock predictions are explicitly identified by model.is_mock.
+- Non-finite numeric feature values are rejected with HTTP 422.
+
+### Prediction History
+
+The student prediction history endpoint supports:
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| page | 1 | Requested page |
+| page_size | 20 | Records per page, maximum 100 |
+| model_type | None | academic, dropout, or clustering |
+
+Example:
+
+    GET /api/v1/students/{student_id}/predictions?page=1&page_size=20&model_type=academic
+
+Predictions are returned newest first, with a deterministic
+secondary ordering by prediction ID.
+
+Historical predictions remain accessible for inactive students
+and inactive ML models.
+
+Retrieval does not execute inference and remains available
+when ML providers are unavailable.
+
+### Prediction Explanations
+
+Explanations are retrieved from the original stored prediction.
+
+The response includes:
+
+- Prediction ID.
+- Mock status.
+- Explanation method.
+- Output label and output space.
+- Baseline value.
+- Signed feature contributions.
+
+Mock explanations must not be presented as genuine SHAP output.
+
+The frontend should check explanation_available before
+requesting a prediction explanation.
+
+### Prediction Error Codes
+
+| HTTP Status | Error Code | Meaning |
+| --- | --- | --- |
+| 400 | STUDENT_INACTIVE | Student is inactive |
+| 404 | STUDENT_NOT_FOUND | Student does not exist |
+| 404 | PREDICTION_NOT_FOUND | Prediction does not exist |
+| 404 | EXPLANATION_NOT_FOUND | No stored explanation |
+| 422 | VALIDATION_ERROR | Invalid request |
+| 500 | INTERNAL_SERVER_ERROR | Unexpected backend failure |
+| 503 | ML_MODEL_INACTIVE | Model is inactive |
+| 503 | ML_PROVIDER_UNAVAILABLE | Real provider unavailable |
+| 503 | MOCK_PROVIDER_DISABLED | Mock inference disabled |
+
+### Clustering Persistence
+
+Internal clustering inference and assignment persistence are
+implemented using the existing prediction infrastructure.
+
+Clustering assignments preserve model metadata, input
+features, cluster ID, label, description, and characteristics.
+
+There is currently no public clustering generation endpoint.
+
+Dashboard and cluster distribution endpoints will consume
+persisted assignments in the next implementation phase.
+
+### Current Limitations
+
+- Academic, dropout, and clustering inference use mock providers.
+- Mock results are not suitable for real student assessments.
+- Trained model feature validation is pending.
+- Genuine SHAP integration is pending.
+- Authentication and authorization are not yet implemented.
+- Only synthetic or appropriately anonymized development
+  data should be used.
