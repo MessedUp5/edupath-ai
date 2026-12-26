@@ -413,3 +413,145 @@ persisted assignments in the next implementation phase.
 - Authentication and authorization are not yet implemented.
 - Only synthetic or appropriately anonymized development
   data should be used.
+
+## Dashboard and clustering implementation
+
+All 18 originally planned public API operations are now implemented.
+
+### Dashboard endpoints
+
+| Method | Endpoint | Status |
+|---|---|---|
+| GET | /dashboard/summary | Implemented |
+| GET | /clusters | Implemented |
+| GET | /clusters/{cluster_id}/students | Implemented |
+
+### Dashboard aggregation rules
+
+The dashboard summary includes:
+
+- Total, active and inactive student counts.
+- Historical prediction counts grouped by model type.
+- Academic and dropout risk distributions.
+- Up to 10 recent predictions.
+- An indicator showing whether historical mock predictions exist.
+- A UTC response generation timestamp.
+
+Risk distributions use the latest prediction of each active
+student for the corresponding prediction type.
+
+Active students without a valid prediction are classified
+as unassessed.
+
+Inactive students are excluded from risk distributions,
+but their historical predictions remain accessible.
+
+Dashboard queries do not execute ML inference or create
+new database records.
+
+### Clustering aggregation rules
+
+Cluster distribution and membership are calculated using
+the currently configured clustering provider's registered
+model name and version.
+
+- Only active students are included.
+- Only the latest assignment per student within the
+  selected model is counted.
+- Assignments from different model versions are not combined.
+- Cluster definitions are supplied by the provider.
+- Empty clusters are returned with zero student counts.
+- Unknown or malformed stored cluster assignments are excluded.
+- Membership results use the standard pagination contract.
+
+Cluster IDs are model-specific and must not be treated
+as globally meaningful identifiers.
+
+The total_students field represents students assigned to
+valid clusters in the selected model, not the total number
+of students in the database.
+
+### Cluster membership pagination
+
+Supported query parameters:
+
+| Parameter | Default | Constraints |
+|---|---|---|
+| page | 1 | Minimum 1 |
+| page_size | 20 | Between 1 and 100 |
+
+Example request:
+
+    GET /api/v1/clusters/0/students?page=1&page_size=20
+
+### Clustering error codes
+
+| HTTP status | Error code | Meaning |
+|---|---|---|
+| 404 | CLUSTER_NOT_FOUND | Cluster does not exist |
+| 422 | VALIDATION_ERROR | Invalid path or query parameters |
+| 503 | CLUSTERING_MODEL_NOT_REGISTERED | Model initialization required |
+| 503 | CLUSTERING_MODEL_METADATA_MISMATCH | Incompatible model metadata |
+| 503 | INVALID_CLUSTER_DEFINITIONS | Missing or duplicate cluster definitions |
+| 503 | ML_MODEL_INACTIVE | Registered model is inactive |
+| 503 | ML_PROVIDER_UNAVAILABLE | Configured provider is unavailable |
+| 503 | MOCK_PROVIDER_DISABLED | Mock providers are disabled in production |
+
+### Initialization requirements
+
+A fresh database can serve dashboard summaries immediately.
+
+Clustering endpoints require the configured clustering
+model to be registered explicitly.
+
+Until initialization occurs, clustering endpoints return
+HTTP 503 with CLUSTERING_MODEL_NOT_REGISTERED.
+
+GET requests never register models or generate assignments.
+
+Clustering inference is currently available through the
+internal PredictionService. An explicit demo initialization
+workflow will be provided separately.
+
+### Frontend integration notes
+
+- All 18 planned API operations are implemented.
+- Existing response schemas remain unchanged.
+- Dashboard and clustering responses support empty states.
+- Frontend applications should handle HTTP 503 responses.
+- Mock predictions must be visibly identified as simulated.
+- Cluster labels and IDs must be read from the API rather
+  than hardcoded in frontend components.
+- Probabilities are represented on a scale from 0 to 1.
+
+### Verification
+
+Backend verification includes:
+
+- Repository integration tests.
+- Service integration tests.
+- HTTP API integration tests.
+- Complete student lifecycle tests.
+- Student deactivation and reactivation tests.
+- Exact API endpoint inventory tests.
+- Unique OpenAPI operation ID tests.
+- Exported JSON schema compatibility tests.
+- Database migration consistency checks.
+
+### Current limitations
+
+The application currently uses deterministic mock ML providers.
+
+Mock predictions, explanations and cluster assignments are
+not scientifically validated ML outputs.
+
+Real model integration and dataset-specific feature mapping
+remain pending.
+
+Dashboard aggregation uses multiple database queries and
+does not guarantee a single consistent snapshot during
+concurrent writes.
+
+Authentication and authorization are not yet implemented.
+Only synthetic or appropriately anonymised data should be
+used during development.

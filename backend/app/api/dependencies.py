@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.ml.registry import ProviderRegistry, get_provider_registry
 from app.services.academic_record import AcademicRecordService
+from app.services.clustering import ClusteringService
+from app.services.dashboard import DashboardService
 from app.services.prediction import PredictionService
 from app.services.prediction_query import PredictionQueryService
 from app.services.student import StudentService
@@ -68,4 +70,32 @@ def get_prediction_query_service(
 PredictionQueryServiceDependency = Annotated[
     PredictionQueryService,
     Depends(get_prediction_query_service),
+]
+
+
+def get_dashboard_service(
+    session: DatabaseSession,
+) -> DashboardService:
+    return DashboardService(session)
+
+
+DashboardServiceDependency = Annotated[
+    DashboardService,
+    Depends(get_dashboard_service),
+]
+
+
+def get_clustering_service(
+    session: DatabaseSession,
+    providers: ProviderRegistryDependency,
+) -> ClusteringService:
+    return ClusteringService(
+        session=session,
+        provider=providers.clustering,
+    )
+
+
+ClusteringServiceDependency = Annotated[
+    ClusteringService,
+    Depends(get_clustering_service),
 ]
