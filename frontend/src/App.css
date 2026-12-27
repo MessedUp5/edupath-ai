@@ -735,3 +735,181 @@ td { font-size: 10px; color: #42536e; padding: 12px 10px; border-top: 1px solid 
     width: 100%;
   }
 }
+
+
+/* View all cluster students button */
+.cluster-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 12px 8px;
+  margin-top: 12px;
+  color: #2563eb;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cluster-more:hover {
+  background: #dbeafe;
+}
+
+/* Cluster student modal */
+.cluster-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.cluster-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 620px;
+  max-height: 85vh;
+  padding: 24px;
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+}
+
+.cluster-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.cluster-modal-header h2 {
+  margin: 10px 0 5px;
+  color: #172554;
+  font-size: 21px;
+}
+
+.cluster-modal-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.cluster-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: #64748b;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cluster-modal-close:hover {
+  color: #1e293b;
+  background: #e2e8f0;
+}
+
+/* Search */
+.cluster-modal-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  margin-bottom: 15px;
+  color: #94a3b8;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+}
+
+.cluster-modal-search input {
+  width: 100%;
+  color: #334155;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 13px;
+}
+
+/* Student list */
+.cluster-modal-students {
+  min-height: 100px;
+  overflow-y: auto;
+}
+
+.cluster-modal-students .cluster-student-row {
+  padding: 13px 8px;
+  font-size: 13px;
+}
+
+.cluster-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  margin-top: 12px;
+  color: #64748b;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+}
+
+.cluster-modal-footer div {
+  display: flex;
+  gap: 8px;
+}
+
+.cluster-modal-footer button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: #334155;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.cluster-modal-footer button:hover:not(:disabled) {
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.cluster-modal-footer button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .cluster-modal-overlay {
+    padding: 12px;
+  }
+
+  .cluster-modal {
+    padding: 18px;
+    max-height: 90vh;
+  }
+
+  .cluster-modal-header h2 {
+    font-size: 18px;
+  }
+}
+
