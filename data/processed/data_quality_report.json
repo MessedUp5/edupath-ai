@@ -1,0 +1,26 @@
+{
+  "missing_values": {},
+  "exact_duplicate_rows": 0,
+  "negative_numeric_values": {},
+  "negative_macro_values_expected": {
+    "Inflation rate": 923,
+    "GDP": 1711
+  },
+  "invalid_binary_values": {},
+  "invalid_categorical_codes": {},
+  "out_of_range_grades": {},
+  "cross_field_unusual_values": {
+    "Curricular units 1st sem (approved) > Curricular units 1st sem (enrolled)": 0,
+    "Curricular units 2nd sem (approved) > Curricular units 2nd sem (enrolled)": 0
+  },
+  "unknown_target_values": [],
+  "target_counts": {
+    "Graduate": 2209,
+    "Dropout": 1421,
+    "Enrolled": 794
+  },
+  "shape": [
+    4424,
+    37
+  ]
+}
