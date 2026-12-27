@@ -522,3 +522,216 @@ td { font-size: 10px; color: #42536e; padding: 12px 10px; border-top: 1px solid 
     max-height: 260px;
   }
 }
+
+/* Student Management */
+
+.student-primary-button,
+.student-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.student-primary-button {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: white;
+}
+
+.student-primary-button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.student-secondary-button {
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: #475569;
+}
+
+.student-primary-button:disabled,
+.student-secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.student-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.student-row-actions .row-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.student-row-actions .row-action:hover {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.student-row-actions .student-deactivate-button:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.student-success-message {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  margin-bottom: 16px;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 12px;
+}
+
+.student-success-message button {
+  display: flex;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.student-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.student-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+}
+
+.student-modal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.student-modal-heading h2 {
+  margin: 0 0 6px;
+  color: #203657;
+  font-size: 19px;
+}
+
+.student-modal-heading p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.student-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 7px;
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.student-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.student-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.student-form-grid input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  outline: none;
+  background: #f8fafc;
+  color: #203657;
+  font-size: 12px;
+}
+
+.student-form-grid input:focus {
+  border-color: #60a5fa;
+  background: white;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.student-form-full {
+  grid-column: 1 / -1;
+}
+
+.student-form-error {
+  margin: 15px 0 0;
+  color: #dc2626;
+  font-size: 12px;
+}
+
+.student-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #edf1f7;
+}
+
+@media (max-width: 600px) {
+  .student-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-form-full {
+    grid-column: auto;
+  }
+
+  .student-modal {
+    padding: 18px;
+  }
+
+  .welcome-section .student-primary-button {
+    width: 100%;
+  }
+}

@@ -1,8 +1,8 @@
+
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import {
   Users,
-  RefreshCw,
   ArrowUpRight,
   Layers3,
   AlertCircle,
@@ -12,9 +12,9 @@ import { useNavigate } from 'react-router-dom'
 interface Student {
   id: string
   student_code: string
-  first_name: string
-  last_name: string
-  programme: string
+  first_name: string | null
+  last_name: string | null
+  programme: string | null
 }
 
 interface Prediction {
@@ -57,6 +57,7 @@ function ClustersPage() {
   const navigate = useNavigate()
 
   const [clusters, setClusters] = useState<ClusterGroup[]>([])
+  const [unassignedStudents, setUnassignedStudents] = useState<Student[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [totalStudents, setTotalStudents] = useState(0)
@@ -66,14 +67,34 @@ function ClustersPage() {
       setLoading(true)
       setError('')
 
-      const studentResponse = await axios.get<StudentResponse>(
+      // Fetch the first page of students.
+      const firstResponse = await axios.get<StudentResponse>(
         `${API_URL}/students`,
         { params: { page: 1, page_size: 100 } },
       )
 
-      const students = studentResponse.data.items
-      setTotalStudents(studentResponse.data.pagination.total_items)
+      let students = [...firstResponse.data.items]
 
+      // Fetch any remaining pages so no students are missed.
+      const totalPages = firstResponse.data.pagination.total_pages
+
+      if (totalPages > 1) {
+        const remainingResponses = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, index) =>
+            axios.get<StudentResponse>(`${API_URL}/students`, {
+              params: { page: index + 2, page_size: 100 },
+            }),
+          ),
+        )
+
+        remainingResponses.forEach((response) => {
+          students = [...students, ...response.data.items]
+        })
+      }
+
+      setTotalStudents(students.length)
+
+      // Fetch predictions for every student.
       const predictionResponses = await Promise.all(
         students.map((student) =>
           axios.get<{ items: Prediction[] }>(
@@ -83,6 +104,7 @@ function ClustersPage() {
       )
 
       const groups = new Map<number, ClusterGroup>()
+      const unassigned: Student[] = []
 
       predictionResponses.forEach((response, index) => {
         const student = students[index]
@@ -97,6 +119,7 @@ function ClustersPage() {
           result?.cluster_id === undefined ||
           result.cluster_id === null
         ) {
+          unassigned.push(student)
           return
         }
 
@@ -122,6 +145,8 @@ function ClustersPage() {
           (a, b) => a.clusterId - b.clusterId,
         ),
       )
+
+      setUnassignedStudents(unassigned)
     } catch {
       setError(
         'Unable to load student clusters. Please check that the backend is running.',
@@ -153,15 +178,6 @@ function ClustersPage() {
             characteristics.
           </p>
         </div>
-
-        <button
-          className="refresh-button"
-          onClick={fetchClusters}
-          disabled={loading}
-        >
-          <RefreshCw size={16} />
-          Refresh
-        </button>
       </section>
 
       <div className="demo-notice">
@@ -205,83 +221,129 @@ function ClustersPage() {
         </div>
       </section>
 
-      <section className="panel clusters-panel">
-        <div className="panel-heading">
-          <div>
-            <h2>Cluster Overview</h2>
-            <p>Student groups based on available clustering predictions</p>
-          </div>
-        </div>
-
-        {loading ? (
+      {loading ? (
+        <section className="panel clusters-panel">
           <p className="students-message">Loading student clusters...</p>
-        ) : error ? (
+        </section>
+      ) : error ? (
+        <section className="panel clusters-panel">
           <p className="students-message error-message">{error}</p>
-        ) : clusters.length === 0 ? (
-          <p className="students-message">
-            No cluster assignments are currently available.
-          </p>
-        ) : (
-          <div className="cluster-grid">
-            {clusters.map((cluster) => (
-              <article className="cluster-card" key={cluster.clusterId}>
-                <div className="cluster-card-top">
-                  <div className="cluster-number">
-                    <Layers3 size={21} />
-                  </div>
-                  <span className="cluster-tag">
-                    Cluster {cluster.clusterId}
-                  </span>
-                </div>
+        </section>
+      ) : (
+        <>
+          <section className="panel clusters-panel">
+            <div className="panel-heading">
+              <div>
+                <h2>Cluster Overview</h2>
+                <p>Student groups based on available clustering predictions</p>
+              </div>
+            </div>
 
-                <h3>{cluster.label}</h3>
-                <p className="cluster-description">
-                  {cluster.description}
-                </p>
-
-                <div className="cluster-details">
-                  <div>
-                    <span>Students</span>
-                    <strong>{cluster.students.length}</strong>
-                  </div>
-                  <div>
-                    <span>Engagement</span>
-                    <strong className="engagement-value">
-                      {cluster.engagement}
-                    </strong>
-                  </div>
-                </div>
-
-                <div className="cluster-student-list">
-                  <h4>Students in this cluster</h4>
-
-                  {cluster.students.slice(0, 5).map((student) => (
-                    <button
-                      key={student.id}
-                      className="cluster-student-row"
-                      onClick={() =>
-                        navigate(`/students/${student.id}`)
-                      }
-                    >
-                      <span>
-                        {student.first_name} {student.last_name}
-                        <small>{student.student_code}</small>
+            {clusters.length === 0 ? (
+              <p className="students-message">
+                No cluster assignments are currently available.
+              </p>
+            ) : (
+              <div className="cluster-grid">
+                {clusters.map((cluster) => (
+                  <article className="cluster-card" key={cluster.clusterId}>
+                    <div className="cluster-card-top">
+                      <div className="cluster-number">
+                        <Layers3 size={21} />
+                      </div>
+                      <span className="cluster-tag">
+                        Cluster {cluster.clusterId}
                       </span>
-                      <ArrowUpRight size={16} />
-                    </button>
-                  ))}
+                    </div>
 
-                  {cluster.students.length > 5 && (
-                    <p className="cluster-more">
-                      And {cluster.students.length - 5} more students
+                    <h3>{cluster.label}</h3>
+                    <p className="cluster-description">
+                      {cluster.description}
                     </p>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+
+                    <div className="cluster-details">
+                      <div>
+                        <span>Students</span>
+                        <strong>{cluster.students.length}</strong>
+                      </div>
+                      <div>
+                        <span>Engagement</span>
+                        <strong className="engagement-value">
+                          {cluster.engagement}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <div className="cluster-student-list">
+                      <h4>Students in this cluster</h4>
+
+                      {cluster.students.slice(0, 5).map((student) => (
+                        <button
+                          key={student.id}
+                          className="cluster-student-row"
+                          onClick={() =>
+                            navigate(`/students/${student.id}`)
+                          }
+                        >
+                          <span>
+                            {(student.first_name ?? '')} {(student.last_name ?? '')}
+                            <small>{student.student_code}</small>
+                          </span>
+                          <ArrowUpRight size={16} />
+                        </button>
+                      ))}
+
+                      {cluster.students.length > 5 && (
+                        <p className="cluster-more">
+                          And {cluster.students.length - 5} more students
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="panel clusters-panel">
+            <div className="panel-heading">
+              <div>
+                <h2>Unassigned Students</h2>
+                <p>
+                  Students without an available cluster assignment.
+                </p>
+              </div>
+              <span className="cluster-tag">
+                {unassignedStudents.length} unassigned
+              </span>
+            </div>
+
+            {unassignedStudents.length === 0 ? (
+              <p className="students-message">
+                All loaded students have cluster assignments.
+              </p>
+            ) : (
+              <div className="cluster-student-list">
+                {unassignedStudents.map((student) => (
+                  <button
+                    key={student.id}
+                    className="cluster-student-row"
+                    onClick={() =>
+                      navigate(`/students/${student.id}`)
+                    }
+                  >
+                    <span>
+                      {(student.first_name ?? '')} {(student.last_name ?? '')}
+                      <small>{student.student_code}</small>
+                    </span>
+                    <ArrowUpRight size={16} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      )}
     </div>
   )
 }
