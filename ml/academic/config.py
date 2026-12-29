@@ -52,6 +52,8 @@ SECOND_SEM_APPROVED = "Curricular units 2nd sem (approved)"
 PASS_RATE_TARGET = "second_sem_pass_rate"
 RISK_TARGET = "academic_risk"
 
+# Project-defined academic risk thresholds
+
 HIGH_RISK_THRESHOLD = 0.40
 LOW_RISK_THRESHOLD = 0.70
 
