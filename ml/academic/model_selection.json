@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0",
+  "model_name": "EduPath Academic Performance Predictor",
+  "model_type": "academic",
+  "model_version": "1.0.0",
+  "selected_experiment": "R07",
+  "algorithm": "RandomForestRegressor",
+  "selection_status": "selected_pending_independent_evaluation",
+  "experimental_source_commit": "60342ce",
+  "independent_test_status": "not_evaluated",
+  "dataset": {
+    "repository": "UCI Machine Learning Repository",
+    "id": 697,
+    "name": "Predict Students' Dropout and Academic Success",
+    "doi": "10.24432/C5MC89",
+    "shared_split": {
+      "test_fraction": 0.2,
+      "stratify_by": "Target",
+      "random_state": 42
+    },
+    "training_records": 3539,
+    "eligible_training_records": 3391,
+    "excluded_training_records": 148,
+    "eligibility": "Second-semester enrolled curricular units > 0"
+  },
+  "prediction_timing": "End of the first semester",
+  "prediction_target": {
+    "name": "second_sem_pass_rate",
+    "formula": "second_semester_approved_units / second_semester_enrolled_units"
+  },
+  "raw_input_features": [
+    "curricular_units_enrolled",
+    "curricular_units_approved",
+    "curricular_units_evaluations",
+    "curricular_units_grade",
+    "curricular_units_without_evaluations"
+  ],
+  "transformed_features": [
+    "curricular_units_enrolled",
+    "curricular_units_approved",
+    "curricular_units_evaluations",
+    "curricular_units_grade",
+    "curricular_units_without_evaluations",
+    "first_sem_pass_rate",
+    "unapproved_units",
+    "evaluation_ratio",
+    "without_evaluation_ratio"
+  ],
+  "pipeline": {
+    "builder": "ml.academic.tune_regression.build_pipeline",
+    "steps": [
+      "preprocessor",
+      "regressor"
+    ],
+    "transformer": "ml.academic.preprocessing.AcademicFeatureEngineer"
+  },
+  "engineer_features": true,
+  "scale_features": false,
+  "selected_hyperparameters": {
+    "max_depth": 12,
+    "max_features": 0.8,
+    "min_samples_leaf": 20
+  },
+  "fixed_model_parameters": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 200,
+    "n_jobs": 1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "risk_thresholds": {
+    "high_below": 0.4,
+    "low_at_or_above": 0.7
+  },
+  "risk_labels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "prediction_output_policy": {
+    "status": "proposed_pending_verification",
+    "input_validation": "Require all five finite nonnegative first-semester values, positive enrolment and approved units no greater than enrolment.",
+    "reject_non_finite_prediction": true,
+    "clip_before_rounding": [
+      0,
+      1
+    ],
+    "reported_pass_rate_decimal_places": 4,
+    "derive_risk_from_reported_pass_rate": true,
+    "output_fields": [
+      "predicted_pass_rate",
+      "risk_level"
+    ]
+  },
+  "classification_selection_metric": "f1_macro",
+  "regression_selection_metric": "mean_absolute_error",
+  "cross_validation": {
+    "splitter": "StratifiedKFold",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42,
+    "stratify_by": "academic_risk",
+    "shared_folds": true
+  },
+  "evaluation_evidence": {
+    "sources": [
+      "results/best_regression_parameters.json",
+      "results/regression_grid_search.csv",
+      "results/tuned_regression_comparison.csv",
+      "results/tuned_regression_evaluation.json"
+    ],
+    "evaluated_configurations": 54,
+    "grid_rank": 1,
+    "historical_risk_input": "Unrounded bounded predictions",
+    "fold_means_and_population_standard_deviations": {
+      "raw_mae_mean": 0.11989838473945917,
+      "raw_mse_mean": 0.03452865241262036,
+      "raw_rmse_mean": 0.18570626700057755,
+      "raw_r2_mean": 0.7427476397521008,
+      "mae_mean": 0.11989838473945917,
+      "mse_mean": 0.03452865241262036,
+      "rmse_mean": 0.18570626700057755,
+      "r2_mean": 0.7427476397521008,
+      "below_zero_count_mean": 0.0,
+      "above_one_count_mean": 0.0,
+      "out_of_range_count_mean": 0.0,
+      "out_of_range_rate_mean": 0.0,
+      "min_raw_prediction_mean": 0.0014338171784499137,
+      "max_raw_prediction_mean": 0.9948588996791482,
+      "train_mae_mean": 0.1137132641263022,
+      "train_rmse_mean": 0.1766029944343749,
+      "train_r2_mean": 0.767743900134487,
+      "mae_gap_mean": 0.006185120613156967,
+      "rmse_gap_mean": 0.00910327256620263,
+      "r2_gap_mean": 0.02499626038238627,
+      "accuracy_mean": 0.8006460133547078,
+      "macro_precision_mean": 0.7192001591294626,
+      "macro_recall_mean": 0.6974168200320612,
+      "macro_f1_mean": 0.706161385267968,
+      "weighted_f1_mean": 0.8000702826120065,
+      "high_risk_recall_mean": 0.7712860511518229,
+      "high_risk_f1_mean": 0.8192421810399338,
+      "medium_risk_precision_mean": 0.4115424445876427,
+      "medium_risk_recall_mean": 0.41877022653721685,
+      "medium_risk_f1_mean": 0.4133664354156531,
+      "low_risk_f1_mean": 0.885875539348317,
+      "high_as_low_rate_mean": 0.0780790857972066,
+      "low_as_high_rate_mean": 0.007014817570968943,
+      "severe_misclassification_rate_mean": 0.021525234489380096,
+      "raw_mae_std": 0.004421376694168718,
+      "raw_mse_std": 0.0023891580298423818,
+      "raw_rmse_std": 0.0064679834052489265,
+      "raw_r2_std": 0.019681825334774212,
+      "mae_std": 0.004421376694168718,
+      "mse_std": 0.0023891580298423818,
+      "rmse_std": 0.0064679834052489265,
+      "r2_std": 0.019681825334774212,
+      "below_zero_count_std": 0.0,
+      "above_one_count_std": 0.0,
+      "out_of_range_count_std": 0.0,
+      "out_of_range_rate_std": 0.0,
+      "min_raw_prediction_std": 0.000735794541947152,
+      "max_raw_prediction_std": 0.002023802784019932,
+      "train_mae_std": 0.001368086035821387,
+      "train_rmse_std": 0.001466392589746078,
+      "train_r2_std": 0.00430796131783871,
+      "mae_gap_std": 0.005767904430414349,
+      "rmse_gap_std": 0.00793012051681419,
+      "r2_gap_std": 0.023981694872957066,
+      "accuracy_std": 0.005159489063800211,
+      "macro_precision_std": 0.01127870048248936,
+      "macro_recall_std": 0.013997576951587232,
+      "macro_f1_std": 0.012112255087531372,
+      "weighted_f1_std": 0.006877069655653262,
+      "high_risk_recall_std": 0.042674672062255115,
+      "high_risk_f1_std": 0.024480997207365924,
+      "medium_risk_precision_std": 0.032632516855008044,
+      "medium_risk_recall_std": 0.05978314433932446,
+      "medium_risk_f1_std": 0.0411662492150115,
+      "low_risk_f1_std": 0.006289699501119174,
+      "high_as_low_rate_std": 0.02503519982862897,
+      "low_as_high_rate_std": 0.004175896988483831,
+      "severe_misclassification_rate_std": 0.006625114561519334
+    },
+    "pooled_out_of_fold": {
+      "raw_regression": {
+        "mae": 0.11989967238686755,
+        "mse": 0.034529308360702296,
+        "rmse": 0.18582063491631465,
+        "r2": 0.7428936335210414
+      },
+      "bounded_regression": {
+        "mae": 0.11989967238686755,
+        "mse": 0.034529308360702296,
+        "rmse": 0.18582063491631465,
+        "r2": 0.7428936335210414
+      },
+      "raw_prediction_diagnostics": {
+        "below_zero_count": 0,
+        "above_one_count": 0,
+        "out_of_range_count": 0,
+        "out_of_range_rate": 0.0,
+        "min_raw_prediction": 6.73854447439353e-06,
+        "max_raw_prediction": 0.9978672767848348
+      },
+      "confusion_matrix": [
+        [
+          573,
+          112,
+          58
+        ],
+        [
+          67,
+          214,
+          230
+        ],
+        [
+          15,
+          194,
+          1928
+        ]
+      ],
+      "classification_report": {
+        "high": {
+          "precision": 0.8748091603053435,
+          "recall": 0.7711978465679677,
+          "f1-score": 0.8197424892703863,
+          "support": 743.0
+        },
+        "medium": {
+          "precision": 0.4115384615384615,
+          "recall": 0.4187866927592955,
+          "f1-score": 0.4151309408341416,
+          "support": 511.0
+        },
+        "low": {
+          "precision": 0.8700361010830325,
+          "recall": 0.9021993448759944,
+          "f1-score": 0.8858258672180106,
+          "support": 2137.0
+        },
+        "accuracy": 0.8006487761722206,
+        "macro avg": {
+          "precision": 0.7187945743089458,
+          "recall": 0.6973946280677525,
+          "f1-score": 0.7068997657741795,
+          "support": 3391.0
+        },
+        "weighted avg": {
+          "precision": 0.8019895334613579,
+          "recall": 0.8006487761722206,
+          "f1-score": 0.8004159417691041,
+          "support": 3391.0
+        }
+      },
+      "severe_misclassification": {
+        "high_as_low_count": 58,
+        "low_as_high_count": 15,
+        "severe_misclassification_count": 73,
+        "high_as_low_rate": 0.07806191117092867,
+        "low_as_high_rate": 0.0070191857744501636,
+        "severe_misclassification_rate": 0.021527572987319374
+      }
+    }
+  },
+  "evaluation_limitations": [
+    "Training data only. E10, E11 and R07 reused tuning folds and may have optimistic scores.",
+    "The pass rate is undefined for students with zero second-semester enrolment.",
+    "Medium-risk identification is limited and severe errors exceed those of E10 and E11.",
+    "Project thresholds and model performance require local validation. Lecturers retain judgement."
+  ]
+}
