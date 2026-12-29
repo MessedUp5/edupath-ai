@@ -1,0 +1,104 @@
+{
+  "experiment": "R07",
+  "labels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "risk_thresholds": {
+    "high": "[0, 0.4)",
+    "medium": "[0.4, 0.7)",
+    "low": "[0.7, 1]"
+  },
+  "estimate": "Post-selection cross-validation estimates reuse the tuning folds and may be optimistic.",
+  "methodology": {
+    "cv": "Shared shuffled StratifiedKFold on actual academic risk",
+    "folds": 5,
+    "random_state": 42,
+    "selection": "Lowest mean validation MAE",
+    "aggregation": "Pooled out-of-fold predictions. CSV means and population standard deviations summarize individual folds.",
+    "risk_conversion": "Clip predicted pass rates to [0, 1] before applying thresholds."
+  },
+  "experiments": {
+    "R07": {
+      "raw_regression": {
+        "mae": 0.11989967238686755,
+        "mse": 0.034529308360702296,
+        "rmse": 0.18582063491631465,
+        "r2": 0.7428936335210414
+      },
+      "bounded_regression": {
+        "mae": 0.11989967238686755,
+        "mse": 0.034529308360702296,
+        "rmse": 0.18582063491631465,
+        "r2": 0.7428936335210414
+      },
+      "raw_prediction_diagnostics": {
+        "below_zero_count": 0,
+        "above_one_count": 0,
+        "out_of_range_count": 0,
+        "out_of_range_rate": 0.0,
+        "min_raw_prediction": 6.73854447439353e-06,
+        "max_raw_prediction": 0.9978672767848348
+      },
+      "confusion_matrix": [
+        [
+          573,
+          112,
+          58
+        ],
+        [
+          67,
+          214,
+          230
+        ],
+        [
+          15,
+          194,
+          1928
+        ]
+      ],
+      "classification_report": {
+        "high": {
+          "precision": 0.8748091603053435,
+          "recall": 0.7711978465679677,
+          "f1-score": 0.8197424892703863,
+          "support": 743.0
+        },
+        "medium": {
+          "precision": 0.4115384615384615,
+          "recall": 0.4187866927592955,
+          "f1-score": 0.4151309408341416,
+          "support": 511.0
+        },
+        "low": {
+          "precision": 0.8700361010830325,
+          "recall": 0.9021993448759944,
+          "f1-score": 0.8858258672180106,
+          "support": 2137.0
+        },
+        "accuracy": 0.8006487761722206,
+        "macro avg": {
+          "precision": 0.7187945743089458,
+          "recall": 0.6973946280677525,
+          "f1-score": 0.7068997657741795,
+          "support": 3391.0
+        },
+        "weighted avg": {
+          "precision": 0.8019895334613579,
+          "recall": 0.8006487761722206,
+          "f1-score": 0.8004159417691041,
+          "support": 3391.0
+        }
+      },
+      "severe_misclassification": {
+        "high_as_low_count": 58,
+        "low_as_high_count": 15,
+        "severe_misclassification_count": 73,
+        "high_as_low_rate": 0.07806191117092867,
+        "low_as_high_rate": 0.0070191857744501636,
+        "severe_misclassification_rate": 0.021527572987319374
+      }
+    }
+  }
+}
