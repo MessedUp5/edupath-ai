@@ -1,0 +1,499 @@
+{
+  "labels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "risk_thresholds": {
+    "high_below": 0.4,
+    "low_at_or_above": 0.7,
+    "medium": "Between thresholds, inclusive at the lower boundary only"
+  },
+  "methodology": {
+    "cv": "Shared shuffled StratifiedKFold on actual risk",
+    "folds": 5,
+    "random_state": 42,
+    "primary_metric": "Mean validation MAE after clipping predictions to [0, 1]",
+    "aggregation": "CSV fold means and population SD. JSON pooled out-of-fold scores.",
+    "rank": "Count singular values of centered standardized training X above max(X.shape) * machine epsilon * largest singular value.",
+    "condition": "Largest / smallest singular value. Infinite values are null with status infinite. CSV summaries use finite values only.",
+    "dependency": "R03 unscaled unapproved_units equals enrolled minus approved."
+  },
+  "experiments": {
+    "R02": {
+      "raw_regression": {
+        "mae": 0.13736132479577215,
+        "mse": 0.03826922261767764,
+        "rmse": 0.19562520956583698,
+        "r2": 0.7150461088759161
+      },
+      "bounded_regression": {
+        "mae": 0.13144757058916787,
+        "mse": 0.03724306736171161,
+        "rmse": 0.19298462985873152,
+        "r2": 0.7226868946845592
+      },
+      "raw_prediction_diagnostics": {
+        "below_zero_count": 205,
+        "above_one_count": 97,
+        "out_of_range_count": 302,
+        "out_of_range_rate": 0.08905927455028015,
+        "min_raw_prediction": -0.20481795517540013,
+        "max_raw_prediction": 1.4643804543499555
+      },
+      "confusion_matrix": [
+        [
+          520,
+          159,
+          64
+        ],
+        [
+          39,
+          249,
+          223
+        ],
+        [
+          12,
+          203,
+          1922
+        ]
+      ],
+      "classification_report": {
+        "high": {
+          "precision": 0.9106830122591943,
+          "recall": 0.6998654104979811,
+          "f1-score": 0.791476407914764,
+          "support": 743.0
+        },
+        "medium": {
+          "precision": 0.4075286415711948,
+          "recall": 0.487279843444227,
+          "f1-score": 0.44385026737967914,
+          "support": 511.0
+        },
+        "low": {
+          "precision": 0.870076957899502,
+          "recall": 0.8993916705662143,
+          "f1-score": 0.8844914864242982,
+          "support": 2137.0
+        },
+        "accuracy": 0.7935712179298142,
+        "macro avg": {
+          "precision": 0.7294295372432971,
+          "recall": 0.6955123081694742,
+          "f1-score": 0.7066060539062472,
+          "support": 3391.0
+        },
+        "weighted avg": {
+          "precision": 0.8092713279217627,
+          "recall": 0.7935712179298142,
+          "f1-score": 0.7977094556769126,
+          "support": 3391.0
+        }
+      },
+      "severe_misclassification": {
+        "high_as_low_count": 64,
+        "low_as_high_count": 12,
+        "severe_misclassification_count": 76,
+        "high_as_low_rate": 0.08613728129205922,
+        "low_as_high_rate": 0.005615348619560131,
+        "severe_misclassification_rate": 0.022412267767620172
+      },
+      "feature_names": [
+        "curricular_units_enrolled",
+        "curricular_units_approved",
+        "curricular_units_evaluations",
+        "curricular_units_grade",
+        "curricular_units_without_evaluations"
+      ],
+      "fold_diagnostics": [
+        {
+          "fold": 1,
+          "number_of_features": 5,
+          "sklearn_rank": 5,
+          "numerical_rank": 5,
+          "rank_tolerance": 4.951577670114091e-11,
+          "smallest_singular_value": 14.40026100899954,
+          "largest_singular_value": 82.2268560104052,
+          "condition_number": 5.710094835018405,
+          "condition_status": "finite",
+          "max_abs_coefficient": 0.3628350446623318
+        },
+        {
+          "fold": 2,
+          "number_of_features": 5,
+          "sklearn_rank": 5,
+          "numerical_rank": 5,
+          "rank_tolerance": 4.933250023414909e-11,
+          "smallest_singular_value": 14.369940245681608,
+          "largest_singular_value": 81.89230728778797,
+          "condition_number": 5.698862061197359,
+          "condition_status": "finite",
+          "max_abs_coefficient": 0.3519145060757682
+        },
+        {
+          "fold": 3,
+          "number_of_features": 5,
+          "sklearn_rank": 5,
+          "numerical_rank": 5,
+          "rank_tolerance": 4.9972505516575645e-11,
+          "smallest_singular_value": 14.535572060394738,
+          "largest_singular_value": 82.95472068677483,
+          "condition_number": 5.707014511854173,
+          "condition_status": "finite",
+          "max_abs_coefficient": 0.3508540411165296
+        },
+        {
+          "fold": 4,
+          "number_of_features": 5,
+          "sklearn_rank": 5,
+          "numerical_rank": 5,
+          "rank_tolerance": 4.9754431716200363e-11,
+          "smallest_singular_value": 14.328600309592648,
+          "largest_singular_value": 82.59271660048313,
+          "condition_number": 5.764185950890774,
+          "condition_status": "finite",
+          "max_abs_coefficient": 0.35580362431238727
+        },
+        {
+          "fold": 5,
+          "number_of_features": 5,
+          "sklearn_rank": 5,
+          "numerical_rank": 5,
+          "rank_tolerance": 4.969072498252703e-11,
+          "smallest_singular_value": 14.403045646505008,
+          "largest_singular_value": 82.486962961695,
+          "condition_number": 5.72705002720803,
+          "condition_status": "finite",
+          "max_abs_coefficient": 0.35671753721570315
+        }
+      ]
+    },
+    "R03": {
+      "raw_regression": {
+        "mae": 0.12718857115338766,
+        "mse": 0.03588941062558679,
+        "rmse": 0.18944500686369853,
+        "r2": 0.7327662672931607
+      },
+      "bounded_regression": {
+        "mae": 0.1265710149334369,
+        "mse": 0.035834721663273825,
+        "rmse": 0.18930061189355366,
+        "r2": 0.7331734831064607
+      },
+      "raw_prediction_diagnostics": {
+        "below_zero_count": 102,
+        "above_one_count": 30,
+        "out_of_range_count": 132,
+        "out_of_range_rate": 0.03892657033323503,
+        "min_raw_prediction": -0.04046741507762841,
+        "max_raw_prediction": 1.1320655360578036
+      },
+      "confusion_matrix": [
+        [
+          538,
+          142,
+          63
+        ],
+        [
+          54,
+          226,
+          231
+        ],
+        [
+          11,
+          195,
+          1931
+        ]
+      ],
+      "classification_report": {
+        "high": {
+          "precision": 0.8922056384742952,
+          "recall": 0.7240915208613729,
+          "f1-score": 0.799405646359584,
+          "support": 743.0
+        },
+        "medium": {
+          "precision": 0.40142095914742454,
+          "recall": 0.44227005870841485,
+          "f1-score": 0.4208566108007449,
+          "support": 511.0
+        },
+        "low": {
+          "precision": 0.8678651685393258,
+          "recall": 0.9036031820308844,
+          "f1-score": 0.8853736817973407,
+          "support": 2137.0
+        },
+        "accuracy": 0.7947508109702153,
+        "macro avg": {
+          "precision": 0.7204972553870151,
+          "recall": 0.6899882538668907,
+          "f1-score": 0.7018786463192233,
+          "support": 3391.0
+        },
+        "weighted avg": {
+          "precision": 0.8029085121436965,
+          "recall": 0.7947508109702153,
+          "f1-score": 0.7965378004615951,
+          "support": 3391.0
+        }
+      },
+      "severe_misclassification": {
+        "high_as_low_count": 63,
+        "low_as_high_count": 11,
+        "severe_misclassification_count": 74,
+        "high_as_low_rate": 0.0847913862718708,
+        "low_as_high_rate": 0.005147402901263453,
+        "severe_misclassification_rate": 0.02182247124741964
+      },
+      "feature_names": [
+        "curricular_units_enrolled",
+        "curricular_units_approved",
+        "curricular_units_evaluations",
+        "curricular_units_grade",
+        "curricular_units_without_evaluations",
+        "first_sem_pass_rate",
+        "unapproved_units",
+        "evaluation_ratio",
+        "without_evaluation_ratio"
+      ],
+      "fold_diagnostics": [
+        {
+          "fold": 1,
+          "number_of_features": 9,
+          "sklearn_rank": 9,
+          "numerical_rank": 8,
+          "rank_tolerance": 6.01556128259447e-11,
+          "smallest_singular_value": 1.677830440867247e-13,
+          "largest_singular_value": 99.89557356459011,
+          "condition_number": 595385392536778.0,
+          "condition_status": "finite",
+          "max_abs_coefficient": 660273006449.1528,
+          "max_abs_dependency_residual": 0.0
+        },
+        {
+          "fold": 2,
+          "number_of_features": 9,
+          "sklearn_rank": 9,
+          "numerical_rank": 8,
+          "rank_tolerance": 6.009592289717297e-11,
+          "smallest_singular_value": 1.6233851572669525e-13,
+          "largest_singular_value": 99.75966677707123,
+          "condition_number": 614516316910408.8,
+          "condition_status": "finite",
+          "max_abs_coefficient": 373659388798.73,
+          "max_abs_dependency_residual": 0.0
+        },
+        {
+          "fold": 3,
+          "number_of_features": 9,
+          "sklearn_rank": 9,
+          "numerical_rank": 8,
+          "rank_tolerance": 6.041356356217637e-11,
+          "smallest_singular_value": 9.782966998775075e-14,
+          "largest_singular_value": 100.28695257896841,
+          "condition_number": 1025117968725902.2,
+          "condition_status": "finite",
+          "max_abs_coefficient": 778513572191.0173,
+          "max_abs_dependency_residual": 0.0
+        },
+        {
+          "fold": 4,
+          "number_of_features": 9,
+          "sklearn_rank": 9,
+          "numerical_rank": 8,
+          "rank_tolerance": 6.023063001511705e-11,
+          "smallest_singular_value": 7.102574978779524e-14,
+          "largest_singular_value": 99.98328156740558,
+          "condition_number": 1407704696763177.0,
+          "condition_status": "finite",
+          "max_abs_coefficient": 572505094201.5619,
+          "max_abs_dependency_residual": 0.0
+        },
+        {
+          "fold": 5,
+          "number_of_features": 9,
+          "sklearn_rank": 9,
+          "numerical_rank": 8,
+          "rank_tolerance": 6.001920889605694e-11,
+          "smallest_singular_value": 1.7201868629532237e-13,
+          "largest_singular_value": 99.63232098022632,
+          "condition_number": 579194755674259.5,
+          "condition_status": "finite",
+          "max_abs_coefficient": 557539889103.6597,
+          "max_abs_dependency_residual": 0.0
+        }
+      ]
+    },
+    "R06": {
+      "raw_regression": {
+        "mae": 0.12702214124314692,
+        "mse": 0.03589131161132637,
+        "rmse": 0.18945002404678224,
+        "r2": 0.7327521124907788
+      },
+      "bounded_regression": {
+        "mae": 0.12627581643151595,
+        "mse": 0.03582045871287915,
+        "rmse": 0.18926293539116198,
+        "r2": 0.7332796855045203
+      },
+      "raw_prediction_diagnostics": {
+        "below_zero_count": 120,
+        "above_one_count": 35,
+        "out_of_range_count": 155,
+        "out_of_range_rate": 0.04570923031554114,
+        "min_raw_prediction": -0.044408472175092806,
+        "max_raw_prediction": 1.1480079334969253
+      },
+      "confusion_matrix": [
+        [
+          540,
+          140,
+          63
+        ],
+        [
+          55,
+          225,
+          231
+        ],
+        [
+          11,
+          195,
+          1931
+        ]
+      ],
+      "classification_report": {
+        "high": {
+          "precision": 0.8910891089108911,
+          "recall": 0.7267833109017496,
+          "f1-score": 0.8005930318754633,
+          "support": 743.0
+        },
+        "medium": {
+          "precision": 0.4017857142857143,
+          "recall": 0.44031311154598823,
+          "f1-score": 0.42016806722689076,
+          "support": 511.0
+        },
+        "low": {
+          "precision": 0.8678651685393258,
+          "recall": 0.9036031820308844,
+          "f1-score": 0.8853736817973407,
+          "support": 2137.0
+        },
+        "accuracy": 0.7950457092303156,
+        "macro avg": {
+          "precision": 0.720246663911977,
+          "recall": 0.690233201492874,
+          "f1-score": 0.7020449269665648,
+          "support": 3391.0
+        },
+        "weighted avg": {
+          "precision": 0.8027188360629111,
+          "recall": 0.7950457092303156,
+          "f1-score": 0.7966942090938742,
+          "support": 3391.0
+        }
+      },
+      "severe_misclassification": {
+        "high_as_low_count": 63,
+        "low_as_high_count": 11,
+        "severe_misclassification_count": 74,
+        "high_as_low_rate": 0.0847913862718708,
+        "low_as_high_rate": 0.005147402901263453,
+        "severe_misclassification_rate": 0.02182247124741964
+      },
+      "feature_names": [
+        "curricular_units_enrolled",
+        "curricular_units_approved",
+        "curricular_units_evaluations",
+        "curricular_units_grade",
+        "curricular_units_without_evaluations",
+        "first_sem_pass_rate",
+        "evaluation_ratio",
+        "without_evaluation_ratio"
+      ],
+      "fold_diagnostics": [
+        {
+          "fold": 1,
+          "number_of_features": 8,
+          "sklearn_rank": 8,
+          "numerical_rank": 8,
+          "rank_tolerance": 5.481495716141007e-11,
+          "smallest_singular_value": 4.980064003885179,
+          "largest_singular_value": 91.02677752450445,
+          "condition_number": 18.278234467165532,
+          "condition_status": "finite",
+          "max_abs_coefficient": 0.2577763137044995
+        },
+        {
+          "fold": 2,
+          "number_of_features": 8,
+          "sklearn_rank": 8,
+          "numerical_rank": 8,
+          "rank_tolerance": 5.4579804644558194e-11,
+          "smallest_singular_value": 4.914425227753455,
+          "largest_singular_value": 90.6028705710235,
+          "condition_number": 18.43610725001122,
+          "condition_status": "finite",
+          "max_abs_coefficient": 0.24706898136519287
+        },
+        {
+          "fold": 3,
+          "number_of_features": 8,
+          "sklearn_rank": 8,
+          "numerical_rank": 8,
+          "rank_tolerance": 5.525027479500406e-11,
+          "smallest_singular_value": 5.270973722067525,
+          "largest_singular_value": 91.71585587132245,
+          "condition_number": 17.400173233143565,
+          "condition_status": "finite",
+          "max_abs_coefficient": 0.24473239171511105
+        },
+        {
+          "fold": 4,
+          "number_of_features": 8,
+          "sklearn_rank": 8,
+          "numerical_rank": 8,
+          "rank_tolerance": 5.500848449285529e-11,
+          "smallest_singular_value": 4.7443227166099105,
+          "largest_singular_value": 91.31448222050822,
+          "condition_number": 19.247105999095616,
+          "condition_status": "finite",
+          "max_abs_coefficient": 0.24938615082826676
+        },
+        {
+          "fold": 5,
+          "number_of_features": 8,
+          "sklearn_rank": 8,
+          "numerical_rank": 8,
+          "rank_tolerance": 5.468364768673527e-11,
+          "smallest_singular_value": 5.198807451739372,
+          "largest_singular_value": 90.77525077229652,
+          "condition_number": 17.460783384452085,
+          "condition_status": "finite",
+          "max_abs_coefficient": 0.2517533174902636
+        }
+      ]
+    }
+  },
+  "paired_comparison": {
+    "mean_absolute_raw_difference": 0.0014287150961120134,
+    "max_absolute_raw_difference": 0.016113376435015425,
+    "mean_absolute_bounded_difference": 0.001269530686187317,
+    "max_absolute_bounded_difference": 0.014565522501898576,
+    "changed_risk_count": 3,
+    "changed_risk_percent": 0.08846947803007962,
+    "R06_minus_R03": {
+      "mae_mean": -0.000295098076393413,
+      "rmse_mean": -3.646744166527216e-05,
+      "r2_mean": 0.00010683644557685223,
+      "macro_f1_mean": 0.00017516878013390524,
+      "high_risk_recall_mean": 0.0026936332305459443,
+      "severe_misclassification_count": 0
+    }
+  }
+}
