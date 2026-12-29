@@ -1,0 +1,68 @@
+{
+  "E10": {
+    "experiment": "E10",
+    "algorithm": "LogisticRegression",
+    "selected_hyperparameters": {
+      "C": 1,
+      "class_weight": "balanced"
+    },
+    "fixed_model_parameters": {
+      "dual": false,
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "l1_ratio": null,
+      "max_iter": 2000,
+      "multi_class": "deprecated",
+      "n_jobs": null,
+      "penalty": "l2",
+      "random_state": 42,
+      "solver": "lbfgs",
+      "tol": 0.0001,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "scale_features": true,
+    "engineer_features": true,
+    "number_of_features": 9,
+    "cv_folds": 5,
+    "random_state": 42,
+    "selection_metric": "f1_macro",
+    "best_mean_validation_macro_f1": 0.7065498698660797,
+    "evaluated_configurations": 20
+  },
+  "E11": {
+    "experiment": "E11",
+    "algorithm": "RandomForestClassifier",
+    "selected_hyperparameters": {
+      "class_weight": "balanced",
+      "max_depth": 8,
+      "max_features": "sqrt",
+      "min_samples_leaf": 20
+    },
+    "fixed_model_parameters": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "criterion": "gini",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 200,
+      "n_jobs": 1,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "scale_features": false,
+    "engineer_features": true,
+    "number_of_features": 9,
+    "cv_folds": 5,
+    "random_state": 42,
+    "selection_metric": "f1_macro",
+    "best_mean_validation_macro_f1": 0.7033323210297627,
+    "evaluated_configurations": 72
+  }
+}
