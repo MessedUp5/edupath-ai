@@ -63,18 +63,12 @@ def validate_dataset(df: pd.DataFrame) -> None:
         raise ValueError("Invalid second-semester approved units")
 
 
-def create_targets(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.loc[df[SECOND_SEM_ENROLLED] > 0].copy()
+def pass_rate_to_risk(pass_rates: pd.Series) -> pd.Series:
+    if pass_rates.isna().any() or not pass_rates.between(0, 1).all():
+        raise ValueError("Pass rates must be finite values between 0 and 1")
 
-    if df.empty:
-        raise ValueError("No eligible academic records")
-
-    df[PASS_RATE_TARGET] = (
-        df[SECOND_SEM_APPROVED] / df[SECOND_SEM_ENROLLED]
-    )
-
-    df[RISK_TARGET] = pd.cut(
-        df[PASS_RATE_TARGET],
+    return pd.cut(
+        pass_rates,
         bins=[
             0,
             HIGH_RISK_THRESHOLD,
@@ -84,6 +78,18 @@ def create_targets(df: pd.DataFrame) -> pd.DataFrame:
         labels=RISK_LABELS,
         right=False,
     )
+
+
+def create_targets(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.loc[df[SECOND_SEM_ENROLLED] > 0].copy()
+
+    if df.empty:
+        raise ValueError("No eligible academic records")
+
+    df[PASS_RATE_TARGET] = (
+        df[SECOND_SEM_APPROVED] / df[SECOND_SEM_ENROLLED]
+    )
+    df[RISK_TARGET] = pass_rate_to_risk(df[PASS_RATE_TARGET])
 
     return df
 
