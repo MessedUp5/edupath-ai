@@ -266,8 +266,6 @@ function DashboardPage() {
 
   const fetchDashboard = async () => {
     try {
-      setLoading(true)
-      setError('')
 
       const [summaryResponse, studentsResponse] = await Promise.all([
         axios.get<DashboardSummary>(`${API_URL}/dashboard/summary`),
@@ -288,7 +286,7 @@ function DashboardPage() {
   }
 
   useEffect(() => {
-    fetchDashboard()
+    void Promise.resolve().then(fetchDashboard)
   }, [])
 
   const studentLookup = new Map(

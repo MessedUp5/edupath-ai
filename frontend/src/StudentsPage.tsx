@@ -8,15 +8,20 @@ import {
   Users,
   RefreshCw,
   ArrowUpRight,
+  Plus,
+  Pencil,
+  UserX,
+  X,
+  Save,
 } from 'lucide-react'
 
 interface Student {
   id: string
   student_code: string
-  first_name: string
-  last_name: string
-  email: string
-  programme: string
+  first_name: string | null
+  last_name: string | null
+  email: string | null
+  programme: string | null
   is_active: boolean
 }
 
@@ -30,7 +35,35 @@ interface StudentResponse {
   }
 }
 
+interface StudentFormData {
+  student_code: string
+  first_name: string
+  last_name: string
+  email: string
+  programme: string
+}
+
 const API_URL = 'http://localhost:8001/api/v1'
+
+const emptyForm: StudentFormData = {
+  student_code: '',
+  first_name: '',
+  last_name: '',
+  email: '',
+  programme: '',
+}
+
+function getErrorMessage(error: unknown, fallback: string) {
+  if (axios.isAxiosError(error)) {
+    return (
+      error.response?.data?.message ||
+      error.response?.data?.detail ||
+      fallback
+    )
+  }
+
+  return fallback
+}
 
 function StudentsPage() {
   const navigate = useNavigate()
@@ -42,6 +75,14 @@ function StudentsPage() {
   const [totalStudents, setTotalStudents] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editingStudent, setEditingStudent] = useState<Student | null>(null)
+  const [formData, setFormData] = useState<StudentFormData>(emptyForm)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
 
   useEffect(() => {
     const fetchStudents = async () => {
@@ -72,19 +113,145 @@ function StudentsPage() {
     }
 
     fetchStudents()
-  }, [page])
+  }, [page, refreshKey])
 
   const filteredStudents = students.filter((student) => {
     const searchText = search.toLowerCase()
 
     return (
       student.student_code.toLowerCase().includes(searchText) ||
-      student.first_name.toLowerCase().includes(searchText) ||
-      student.last_name.toLowerCase().includes(searchText) ||
-      student.programme.toLowerCase().includes(searchText) ||
-      student.email.toLowerCase().includes(searchText)
+      (student.first_name ?? '').toLowerCase().includes(searchText) ||
+      (student.last_name ?? '').toLowerCase().includes(searchText) ||
+      (student.programme ?? '').toLowerCase().includes(searchText) ||
+      (student.email ?? '').toLowerCase().includes(searchText)
     )
   })
+
+  const openCreateModal = () => {
+    setEditingStudent(null)
+    setFormData(emptyForm)
+    setFormError('')
+    setModalOpen(true)
+  }
+
+  const openEditModal = (student: Student) => {
+    setEditingStudent(student)
+
+    setFormData({
+      student_code: student.student_code,
+      first_name: student.first_name ?? '',
+      last_name: student.last_name ?? '',
+      email: student.email ?? '',
+      programme: student.programme ?? '',
+    })
+
+    setFormError('')
+    setModalOpen(true)
+  }
+
+  const closeModal = () => {
+    if (saving) return
+
+    setModalOpen(false)
+    setEditingStudent(null)
+    setFormData(emptyForm)
+    setFormError('')
+  }
+
+  const handleFormChange = (
+    field: keyof StudentFormData,
+    value: string,
+  ) => {
+    setFormData((current) => ({
+      ...current,
+      [field]: value,
+    }))
+  }
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setFormError('')
+    setSuccessMessage('')
+
+    if (!formData.student_code.trim()) {
+      setFormError('Student ID is required.')
+      return
+    }
+
+    const payload = {
+      student_code: formData.student_code.trim(),
+      first_name: formData.first_name.trim() || null,
+      last_name: formData.last_name.trim() || null,
+      email: formData.email.trim() || null,
+      programme: formData.programme.trim() || null,
+    }
+
+    try {
+      setSaving(true)
+
+      if (editingStudent) {
+        await axios.patch(
+          `${API_URL}/students/${editingStudent.id}`,
+          payload,
+        )
+
+        setSuccessMessage('Student details updated successfully.')
+      } else {
+        await axios.post(`${API_URL}/students`, payload)
+
+        setSuccessMessage('Student added successfully.')
+      }
+
+      setModalOpen(false)
+      setEditingStudent(null)
+      setFormData(emptyForm)
+
+      if (!editingStudent && page !== 1) {
+        setPage(1)
+      }
+
+      setRefreshKey((current) => current + 1)
+    } catch (err) {
+      setFormError(
+        getErrorMessage(
+          err,
+          'Unable to save student details. Please try again.',
+        ),
+      )
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDeactivate = async (student: Student) => {
+    const studentName =
+      [student.first_name, student.last_name]
+        .filter(Boolean)
+        .join(' ') || student.student_code
+
+    const confirmed = window.confirm(
+      `Are you sure you want to deactivate ${studentName}? This student record will be retained but marked as inactive.`,
+    )
+
+    if (!confirmed) return
+
+    setSuccessMessage('')
+    setError('')
+
+    try {
+      await axios.delete(`${API_URL}/students/${student.id}`)
+
+      setSuccessMessage(`${student.student_code} was deactivated.`)
+      setRefreshKey((current) => current + 1)
+    } catch (err) {
+      setError(
+        getErrorMessage(
+          err,
+          'Unable to deactivate this student. Please try again.',
+        ),
+      )
+    }
+  }
 
   return (
     <div className="students-page">
@@ -98,6 +265,11 @@ function StudentsPage() {
             View and manage student records across academic programmes.
           </p>
         </div>
+
+        <button className="student-primary-button" onClick={openCreateModal}>
+          <Plus size={17} />
+          Add Student
+        </button>
       </section>
 
       <div className="demo-notice">
@@ -107,6 +279,18 @@ function StudentsPage() {
           not real student information.
         </span>
       </div>
+
+      {successMessage && (
+        <div className="student-success-message">
+          {successMessage}
+          <button
+            onClick={() => setSuccessMessage('')}
+            aria-label="Dismiss message"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
 
       <section className="panel students-panel">
         <div className="panel-heading">
@@ -140,71 +324,110 @@ function StudentsPage() {
                     <th>EMAIL</th>
                     <th>PROGRAMME</th>
                     <th>STATUS</th>
-                    <th />
+                    <th>ACTIONS</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {filteredStudents.map((student) => (
-                    <tr
-                      key={student.id}
-                      className="clickable-student-row"
-                      onClick={() =>
-                        navigate(`/students/${student.id}`)
-                      }
-                    >
-                      <td>
-                        <div className="student-name">
-                          <div className="student-avatar">
-                            {student.first_name[0]}
-                            {student.last_name[0]}
+                  {filteredStudents.map((student) => {
+                    const fullName =
+                      [student.first_name, student.last_name]
+                        .filter(Boolean)
+                        .join(' ') || 'Unnamed student'
+
+                    const initials =
+                      `${student.first_name?.[0] ?? ''}${student.last_name?.[0] ?? ''}` ||
+                      'S'
+
+                    return (
+                      <tr
+                        key={student.id}
+                        className="clickable-student-row"
+                        onClick={() =>
+                          navigate(`/students/${student.id}`)
+                        }
+                      >
+                        <td>
+                          <div className="student-name">
+                            <div className="student-avatar">
+                              {initials}
+                            </div>
+                            <strong>{fullName}</strong>
                           </div>
-                          <strong>
-                            {student.first_name} {student.last_name}
-                          </strong>
-                        </div>
-                      </td>
+                        </td>
 
-                      <td className="muted-cell">
-                        {student.student_code}
-                      </td>
+                        <td className="muted-cell">
+                          {student.student_code}
+                        </td>
 
-                      <td className="muted-cell">
-                        {student.email}
-                      </td>
+                        <td className="muted-cell">
+                          {student.email || '—'}
+                        </td>
 
-                      <td className="muted-cell">
-                        {student.programme}
-                      </td>
+                        <td className="muted-cell">
+                          {student.programme || '—'}
+                        </td>
 
-                      <td>
-                        <span
-                          className={`risk-pill ${
-                            student.is_active ? 'low' : 'high'
-                          }`}
-                        >
-                          {student.is_active ? 'Active' : 'Inactive'}
-                        </span>
-                      </td>
+                        <td>
+                          <span
+                            className={`risk-pill ${
+                              student.is_active ? 'low' : 'high'
+                            }`}
+                          >
+                            {student.is_active ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
 
-                      <td>
-                        <button
-                          className="row-action"
-                          aria-label={`View ${student.first_name}`}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            navigate(`/students/${student.id}`)
-                          }}
-                        >
-                          <ArrowUpRight size={17} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                        <td>
+                          <div className="student-row-actions">
+                            <button
+                              className="row-action"
+                              aria-label={`Edit ${fullName}`}
+                              title="Edit student"
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                openEditModal(student)
+                              }}
+                            >
+                              <Pencil size={16} />
+                            </button>
+
+                            {student.is_active && (
+                              <button
+                                className="row-action student-deactivate-button"
+                                aria-label={`Deactivate ${fullName}`}
+                                title="Deactivate student"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  handleDeactivate(student)
+                                }}
+                              >
+                                <UserX size={16} />
+                              </button>
+                            )}
+
+                            <button
+                              className="row-action"
+                              aria-label={`View ${fullName}`}
+                              title="View student profile"
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                navigate(`/students/${student.id}`)
+                              }}
+                            >
+                              <ArrowUpRight size={17} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
 
                   {filteredStudents.length === 0 && (
                     <tr>
-                      <td colSpan={6}>No matching students found.</td>
+                      <td colSpan={6}>
+                        No matching students found.
+                      </td>
                     </tr>
                   )}
                 </tbody>
@@ -240,8 +463,9 @@ function StudentsPage() {
                   onClick={() => {
                     setPage(1)
                     setSearch('')
+                    setRefreshKey((current) => current + 1)
                   }}
-                  aria-label="Return to first page"
+                  aria-label="Refresh student list"
                 >
                   <RefreshCw size={16} />
                 </button>
@@ -250,6 +474,132 @@ function StudentsPage() {
           </>
         )}
       </section>
+
+      {modalOpen && (
+        <div className="student-modal-overlay">
+          <div
+            className="student-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="student-modal-title"
+          >
+            <div className="student-modal-heading">
+              <div>
+                <h2 id="student-modal-title">
+                  {editingStudent ? 'Edit Student' : 'Add New Student'}
+                </h2>
+                <p>
+                  {editingStudent
+                    ? 'Update the student record details.'
+                    : 'Enter the details for the new student record.'}
+                </p>
+              </div>
+
+              <button
+                className="student-modal-close"
+                onClick={closeModal}
+                disabled={saving}
+                aria-label="Close form"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              <div className="student-form-grid">
+                <label>
+                  Student ID *
+                  <input
+                    value={formData.student_code}
+                    onChange={(event) =>
+                      handleFormChange('student_code', event.target.value)
+                    }
+                    placeholder="e.g. STU001"
+                    maxLength={64}
+                    required
+                  />
+                </label>
+
+                <label>
+                  Programme
+                  <input
+                    value={formData.programme}
+                    onChange={(event) =>
+                      handleFormChange('programme', event.target.value)
+                    }
+                    placeholder="Programme name"
+                    maxLength={150}
+                  />
+                </label>
+
+                <label>
+                  First Name
+                  <input
+                    value={formData.first_name}
+                    onChange={(event) =>
+                      handleFormChange('first_name', event.target.value)
+                    }
+                    placeholder="First name"
+                    maxLength={100}
+                  />
+                </label>
+
+                <label>
+                  Last Name
+                  <input
+                    value={formData.last_name}
+                    onChange={(event) =>
+                      handleFormChange('last_name', event.target.value)
+                    }
+                    placeholder="Last name"
+                    maxLength={100}
+                  />
+                </label>
+
+                <label className="student-form-full">
+                  Email Address
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(event) =>
+                      handleFormChange('email', event.target.value)
+                    }
+                    placeholder="student@example.com"
+                  />
+                </label>
+              </div>
+
+              {formError && (
+                <p className="student-form-error">{formError}</p>
+              )}
+
+              <div className="student-modal-actions">
+                <button
+                  type="button"
+                  className="student-secondary-button"
+                  onClick={closeModal}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="student-primary-button"
+                  disabled={saving}
+                >
+                  <Save size={16} />
+                  {saving
+                    ? 'Saving...'
+                    : editingStudent
+                      ? 'Save Changes'
+                      : 'Create Student'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
