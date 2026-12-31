@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "model_name": "EduPath Academic Performance Predictor",
+  "model_type": "academic",
+  "model_version": "1.0.0",
+  "selected_experiment": "R07",
+  "algorithm": "RandomForestRegressor",
+  "experimental_source_commit": "60342ce",
+  "engineer_features": true,
+  "scale_features": false,
+  "fixed_model_parameters": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 200,
+    "n_jobs": 1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "selected_hyperparameters": {
+    "max_depth": 12,
+    "max_features": 0.8,
+    "min_samples_leaf": 20
+  },
+  "training_status": "trained",
+  "independent_test_status": "not_evaluated",
+  "repository_head_at_start": "3fbecc4d53a288a43c0d1e6f459bdee02ed82fb6",
+  "model_selection_commit": "fe43351602f7d2d808f7c28765b86a1299357777",
+  "training_script": "ml/academic/train_final.py",
+  "training_script_sha256": "9e44c175ae0269078747163439d454d83f08c8b0627141da0102d40980d708ec",
+  "training_dataset": "data/processed/train.csv",
+  "eligible_training_records": 3391,
+  "risk_distribution": {
+    "high": 743,
+    "medium": 511,
+    "low": 2137
+  },
+  "regression_target": "second_sem_pass_rate",
+  "raw_input_features": [
+    "curricular_units_enrolled",
+    "curricular_units_approved",
+    "curricular_units_evaluations",
+    "curricular_units_grade",
+    "curricular_units_without_evaluations"
+  ],
+  "raw_input_feature_count": 5,
+  "training_timestamp_utc": "2026-12-31T13:56:01.282063+00:00",
+  "fit_duration_seconds": 0.5052434000003814,
+  "artifact_filename": "academic_model.joblib",
+  "artifact_format": "joblib",
+  "artifact_size_bytes": 744438,
+  "artifact_sha256": "bed1beab941c2e6a26ee94530d76f08b8706b0a3118dc97bfa69f051b6fad352",
+  "fitted_tree_count": 200,
+  "transformed_features": [
+    "curricular_units_enrolled",
+    "curricular_units_approved",
+    "curricular_units_evaluations",
+    "curricular_units_grade",
+    "curricular_units_without_evaluations",
+    "first_sem_pass_rate",
+    "unapproved_units",
+    "evaluation_ratio",
+    "without_evaluation_ratio"
+  ],
+  "transformed_feature_count": 9,
+  "risk_thresholds": {
+    "high_below": 0.4,
+    "low_at_or_above": 0.7
+  },
+  "risk_labels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "prediction_output_policy": {
+    "input_validation": "Require all five finite nonnegative first-semester values, positive enrolment and approved units no greater than enrolment.",
+    "reject_non_finite_prediction": true,
+    "clip_before_rounding": [
+      0,
+      1
+    ],
+    "reported_pass_rate_decimal_places": 4,
+    "derive_risk_from_reported_pass_rate": true,
+    "output_fields": [
+      "predicted_pass_rate",
+      "risk_level"
+    ]
+  },
+  "versions": {
+    "python": "3.12.16",
+    "scikit-learn": "1.5.2",
+    "pandas": "2.3.3",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0",
+    "scipy": "1.18.1"
+  },
+  "serialization_verification": {
+    "status": "passed",
+    "predictions_compared": 3391,
+    "raw_predictions_identical": true,
+    "max_absolute_difference": 0.0,
+    "formatted_results_identical": true
+  }
+}
