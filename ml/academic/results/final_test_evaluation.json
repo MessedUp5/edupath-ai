@@ -1,0 +1,247 @@
+{
+  "model_name": "EduPath Academic Performance Predictor",
+  "model_version": "1.0.0",
+  "model_type": "academic",
+  "selected_experiment": "R07",
+  "algorithm": "RandomForestRegressor",
+  "artifact_sha256": "bed1beab941c2e6a26ee94530d76f08b8706b0a3118dc97bfa69f051b6fad352",
+  "independent_test_status": "evaluated",
+  "evaluation_timestamp_utc": "2026-12-31T17:17:26.434905+00:00",
+  "dataset": "data/processed/test.csv",
+  "population": {
+    "original": 885,
+    "excluded_zero_second_semester": 32,
+    "exclusion_rate": 0.03615819209039548,
+    "exclusion_percentage": 3.615819209039548,
+    "zero_first_semester": 32,
+    "zero_first_only": 0,
+    "zero_second_only": 0,
+    "eligible": 853,
+    "risk_distribution": {
+      "high": 179,
+      "medium": 146,
+      "low": 528
+    },
+    "min_pass_rate": 0.0,
+    "max_pass_rate": 1.0,
+    "missing_values": 0,
+    "non_finite_values": 0
+  },
+  "input_features": [
+    "curricular_units_enrolled",
+    "curricular_units_approved",
+    "curricular_units_evaluations",
+    "curricular_units_grade",
+    "curricular_units_without_evaluations"
+  ],
+  "risk_labels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "risk_thresholds": {
+    "high_below": 0.4,
+    "low_at_or_above": 0.7
+  },
+  "methodology": {
+    "population": "Held-out records with positive second-semester enrolment.",
+    "primary": "Clip to [0, 1], round to four decimals, then derive risk. Targets unchanged.",
+    "individual_predictions_verified": 853,
+    "matrix": "Actual rows and predicted columns in risk label order.",
+    "comparison": "Bounded unrounded test scores versus five-fold means, pooling CV severe errors."
+  },
+  "limitations": [
+    "R07 cross-validation reused tuning folds and may be optimistic.",
+    "This split from one dataset cannot establish performance at other universities or in future cohorts."
+  ],
+  "regression": {
+    "raw": {
+      "mae": 0.12350600205421583,
+      "mse": 0.03568300862569633,
+      "rmse": 0.18889946698097465,
+      "r2": 0.7268983797850799,
+      "mae_percentage_points": 12.350600205421584
+    },
+    "bounded_unrounded": {
+      "mae": 0.12350600205421583,
+      "mse": 0.03568300862569633,
+      "rmse": 0.18889946698097465,
+      "r2": 0.7268983797850799,
+      "mae_percentage_points": 12.350600205421584
+    },
+    "reported": {
+      "mae": 0.12350685521330305,
+      "mse": 0.03568362882682689,
+      "rmse": 0.18890110859078324,
+      "r2": 0.7268936330459416,
+      "mae_percentage_points": 12.350685521330306
+    }
+  },
+  "classification": {
+    "bounded_unrounded": {
+      "confusion_matrix": [
+        [
+          140,
+          24,
+          15
+        ],
+        [
+          20,
+          48,
+          78
+        ],
+        [
+          8,
+          39,
+          481
+        ]
+      ],
+      "classification_report": {
+        "high": {
+          "precision": 0.8333333333333334,
+          "recall": 0.7821229050279329,
+          "f1-score": 0.8069164265129684,
+          "support": 179.0
+        },
+        "medium": {
+          "precision": 0.43243243243243246,
+          "recall": 0.3287671232876712,
+          "f1-score": 0.3735408560311284,
+          "support": 146.0
+        },
+        "low": {
+          "precision": 0.837979094076655,
+          "recall": 0.9109848484848485,
+          "f1-score": 0.8729582577132486,
+          "support": 528.0
+        },
+        "accuracy": 0.7842907385697538,
+        "macro avg": {
+          "precision": 0.7012482866141404,
+          "recall": 0.6739582922668176,
+          "f1-score": 0.6844718467524484,
+          "support": 853.0
+        },
+        "weighted avg": {
+          "precision": 0.7675905785161498,
+          "recall": 0.7842907385697538,
+          "f1-score": 0.7736189512297319,
+          "support": 853.0
+        }
+      },
+      "severe_misclassification": {
+        "high_as_low_count": 15,
+        "low_as_high_count": 8,
+        "severe_misclassification_count": 23,
+        "high_as_low_rate": 0.08379888268156424,
+        "low_as_high_rate": 0.015151515151515152,
+        "severe_misclassification_rate": 0.026963657678780773
+      },
+      "high_correct": 140,
+      "high_as_medium": 24,
+      "high_as_low": 15,
+      "missed_high": 39,
+      "medium_correct": 48
+    },
+    "reported": {
+      "confusion_matrix": [
+        [
+          140,
+          24,
+          15
+        ],
+        [
+          20,
+          48,
+          78
+        ],
+        [
+          8,
+          39,
+          481
+        ]
+      ],
+      "classification_report": {
+        "high": {
+          "precision": 0.8333333333333334,
+          "recall": 0.7821229050279329,
+          "f1-score": 0.8069164265129684,
+          "support": 179.0
+        },
+        "medium": {
+          "precision": 0.43243243243243246,
+          "recall": 0.3287671232876712,
+          "f1-score": 0.3735408560311284,
+          "support": 146.0
+        },
+        "low": {
+          "precision": 0.837979094076655,
+          "recall": 0.9109848484848485,
+          "f1-score": 0.8729582577132486,
+          "support": 528.0
+        },
+        "accuracy": 0.7842907385697538,
+        "macro avg": {
+          "precision": 0.7012482866141404,
+          "recall": 0.6739582922668176,
+          "f1-score": 0.6844718467524484,
+          "support": 853.0
+        },
+        "weighted avg": {
+          "precision": 0.7675905785161498,
+          "recall": 0.7842907385697538,
+          "f1-score": 0.7736189512297319,
+          "support": 853.0
+        }
+      },
+      "severe_misclassification": {
+        "high_as_low_count": 15,
+        "low_as_high_count": 8,
+        "severe_misclassification_count": 23,
+        "high_as_low_rate": 0.08379888268156424,
+        "low_as_high_rate": 0.015151515151515152,
+        "severe_misclassification_rate": 0.026963657678780773
+      },
+      "high_correct": 140,
+      "high_as_medium": 24,
+      "high_as_low": 15,
+      "missed_high": 39,
+      "medium_correct": 48
+    }
+  },
+  "raw_prediction_diagnostics": {
+    "below_zero_count": 0,
+    "above_one_count": 0,
+    "out_of_range_count": 0,
+    "out_of_range_rate": 0.0,
+    "min_raw_prediction": 0.0012984488774710284,
+    "max_raw_prediction": 0.9944818354011755,
+    "out_of_range_percentage": 0.0
+  },
+  "rounding": {
+    "changed_rates": 853,
+    "mean_absolute_difference": 2.4324115567219798e-05,
+    "max_absolute_difference": 4.999427189500416e-05,
+    "changed_risk_count": 0,
+    "changed_risk_percentage": 0.0,
+    "threshold_crossings": {
+      "0.4": 0,
+      "0.7": 0
+    },
+    "reported_minus_unrounded": {
+      "mae": 8.531590872246086e-07,
+      "mse": 6.202011305564414e-07,
+      "rmse": 1.641609808589184e-06,
+      "r2": -4.746739138306033e-06,
+      "accuracy": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "weighted_f1": 0.0,
+      "high_risk_recall": 0.0,
+      "medium_risk_f1": 0.0,
+      "severe_misclassification_rate": 0.0,
+      "severe_misclassification_count": 0
+    }
+  }
+}
